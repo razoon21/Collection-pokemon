@@ -253,9 +253,9 @@ async function load(manual){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user)load()});
 
 // ---------- affichage
-function imgSrc(i){return safeUrl(i.photo)||safeUrl(i.img)}
-function artHTML(i){
-  const src=imgSrc(i);
+function imgSrc(i,big){const p=safeUrl(i.photo);if(p)return p;const u=safeUrl(i.img);return u&&!big?u.replace(/\/high\.webp$/,'/low.webp'):u}
+function artHTML(i,big){
+  const src=imgSrc(i,big);
   const slab=isGraded(i)&&i.grader?`<span class="slab">${esc(i.grader)} ${esc(i.grade??'')}</span>`:'';
   const q=(i.qty||1)>1?`<span class="qty">×${esc(i.qty)}</span>`:'';
   const inner=src?`<img src="${esc(src)}" alt="${esc(i.name)}" loading="lazy">`:`<div class="ph ${i.kind==='sealed'?'sealed':''}"><b>${esc(i.name)}</b>${esc(i.set||'')}${i.num?' · '+esc(i.num):''}</div>`;
@@ -345,7 +345,7 @@ async function save(d){
 function openItem(id){
   const i=items.find(x=>x.id===id);if(!i)return;
   const p=i.buy!=null?tot(i)-inv(i):null,h=Array.isArray(i.hist)?i.hist:[];
-  sheet.innerHTML=`<button class="close" aria-label="Fermer">×</button><div class="sheet-grid"><div>${artHTML(i)}</div><div>
+  sheet.innerHTML=`<button class="close" aria-label="Fermer">×</button><div class="sheet-grid"><div>${artHTML(i,true)}</div><div>
    <h2>${esc(i.name)}</h2><div class="s">${esc(i.set||'')}${i.num?' · n° '+esc(i.num):''} · ${esc(LANGS[i.lang]||i.lang)}${i.ver&&i.ver!=='normal'?' · '+esc(i.ver):''}</div>
    <div class="kv"><div><b class="num">${eur(i.val)}</b>Valeur unitaire</div><div><b class="num">${eur(tot(i))}</b>Total (×${esc(i.qty||1)})</div>
    <div><b class="num">${eur(i.buy)}</b>Prix d'achat</div><div><b class="num" style="color:${p==null?'inherit':p>=0?'var(--up)':'var(--down)'}">${p==null?'—':(p>=0?'+':'')+eur(p)}</b>Plus-value</div>
