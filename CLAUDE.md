@@ -26,5 +26,11 @@ id, owner, kind (card|sealed), name, set_name, num, lang (FR, JP, ZH…), cond (
 - src « Manuel » : valeur fixée par Jason, ne jamais l'écraser.
 - Une tâche planifiée Claude met à jour les cotes PokéItem chaque dimanche soir. Le bouton « Actualiser les prix » de l'appli ne met à jour que la cote Cardmarket.
 
+## Écrans
+- Ajout : pastilles (état, version, gradeur, note), « Ajouter + une autre » pour enchaîner, photo appareil ou galerie, bouton + flottant sur iPhone, dernière langue retenue (localStorage `pk.lang`).
+- Gradeurs : texte libre en base. Un gradeur saisi via « Autre… » (ex. NXR) devient une pastille dès qu'une carte l'utilise.
+- Filtre « Cartes » = cartes non gradées. Vues « Gradées » et « Scellé » en lignes avec bilan (par gradeur pour les gradées).
+- Section « Plus-value » : par catégorie et palmarès, suit le filtre pays ; la courbe suit aussi le pays (by_lang de pk_history).
+
 ## Tests
 `pktest/` (hors dépôt) : Playwright avec un faux client Supabase. Pour un changement d'interface, vérifie l'affichage en 390 px de large (iPhone) et en bureau.

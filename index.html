@@ -102,7 +102,7 @@ select{height:44px;border:1.5px solid var(--line);border-radius:12px;background:
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .spark{height:70px;position:relative;margin:6px 0 12px}.spark svg{position:absolute;inset:0;width:100%;height:100%}
 .hint{font-size:13px;color:var(--mute);margin-top:10px}
-@media(max-width:640px){.sheet-grid{grid-template-columns:1fr}.sheet-grid .art{max-width:220px;margin:0 auto;width:100%}.veil{padding:0;place-items:end stretch}.sheet{border-radius:20px 20px 0 0;max-height:94vh;padding-bottom:calc(16px + env(safe-area-inset-bottom))}}
+@media(max-width:640px){.sheet-grid{grid-template-columns:1fr}.sheet-grid .art{max-width:220px;margin:0 auto;width:100%}.veil{padding:0;place-items:end stretch}.sheet{border-radius:20px 20px 0 0;max-height:94vh;padding-bottom:var(--pb)}}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--page);padding:10px 16px;border-radius:12px;z-index:30;font-size:14px}
 
 /* recherche de carte */
@@ -112,6 +112,77 @@ select{height:44px;border:1.5px solid var(--line);border-radius:12px;background:
 .res{all:unset;cursor:pointer;border-radius:8px;overflow:hidden;background:var(--page);border:2px solid transparent;font-size:11px;text-align:center}
 .res.on{border-color:var(--red)}.res img{width:100%;aspect-ratio:63/88;object-fit:cover;display:block;background:var(--line)}.res span{display:block;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.res span+span{color:var(--mute);font-size:10px;padding-top:0}
 .picked{font-size:14px;margin-top:8px;color:var(--mute)}
+.pickcard{display:flex;gap:10px;align-items:center;margin-top:10px;background:var(--page);border:1.5px solid var(--red);border-radius:12px;padding:8px}
+.pickcard img{width:44px;aspect-ratio:63/88;object-fit:cover;border-radius:5px;background:var(--line)}
+.pickcard b{display:block;font-size:15px}.pickcard span{font-size:13px;color:var(--mute)}
+
+/* formulaire en pastilles (rapide au doigt) */
+.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--mute)}.fld.full,.form .full{grid-column:1/-1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{position:relative;display:inline-flex}
+.chip input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%}
+.chip span,.chipb{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:40px;padding:0 13px;border:1.5px solid var(--line);border-radius:999px;background:var(--page);color:var(--ink);font-size:15px;white-space:nowrap}
+.chipb{cursor:pointer;height:34px;min-width:44px;font-size:14px;padding:0 10px}
+.chip input:checked+span{background:var(--ink);color:var(--page);border-color:var(--ink);font-weight:600}
+.chip input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.fld input[name=grader_other]{margin-top:2px}
+.step{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;height:44px;background:var(--page)}
+.step button{width:48px;height:100%;border:0;background:var(--bg);font-size:22px;cursor:pointer;color:var(--ink)}
+.form .step input{border:0;border-radius:0;text-align:center;height:100%;flex:1}
+.more{border:1.5px dashed var(--line);border-radius:10px;padding:0 10px}.more summary{cursor:pointer;padding:10px 0;font-size:14px;color:var(--mute)}.more[open]{padding-bottom:10px}
+.photo-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.file{position:relative;display:inline-flex;align-items:center;gap:6px;font-weight:500;height:44px}
+.file input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.file:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.thumb{width:44px;height:60px;object-fit:cover;border-radius:6px}
+.sheet{--pb:clamp(16px,3vw,28px)}
+.actions.sticky{position:sticky;bottom:calc(-1 * var(--pb));z-index:2;background:var(--page);padding:12px 0 calc(12px + var(--pb));margin-bottom:calc(-1 * var(--pb));border-top:1px solid var(--line)}
+.actions .btn{flex:1 1 auto}
+.form label.chip{display:inline-flex;gap:0}
+.form label.file{flex-direction:row;justify-content:center;font-size:15px;color:var(--ink)}
+@media(max-width:640px){.sheet{--pb:calc(16px + env(safe-area-inset-bottom))}}
+
+/* tableau de bord */
+.chead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.range{display:flex;gap:2px;background:rgba(0,0,0,.18);border-radius:999px;padding:2px}
+.range button{border:0;background:none;color:#fff;font-size:12.5px;padding:4px 9px;border-radius:999px;cursor:pointer;opacity:.85}.range button.on{background:#fff;color:var(--red2);opacity:1;font-weight:600}
+.fig>svg{touch-action:pan-y}
+.tip{position:absolute;top:4px;pointer-events:none;background:#17181c;color:#fff;border-radius:10px;padding:7px 10px;font-size:12.5px;line-height:1.35;box-shadow:0 4px 14px rgba(0,0,0,.3);white-space:nowrap}
+.tip b{font-family:Sora,sans-serif;font-size:15px;display:block}
+.tip .k{opacity:.75}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.cat{all:unset;box-sizing:border-box;cursor:pointer;background:var(--page);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+.cat:focus-visible{outline:3px solid var(--gold)}
+.cat .top{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.cat .sub{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 8px;color:var(--mute);font-size:13px;margin-top:4px}
+.cat .pl{font-size:15px;font-weight:600;white-space:nowrap;margin-left:auto}.cat .sub>span:first-child{white-space:nowrap}
+.tops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.tops h3{font-size:15px;font-family:Rubik,sans-serif;font-weight:600;margin-bottom:8px}
+@media(max-width:700px){.tops{grid-template-columns:1fr}}
+@media(max-width:600px){.rows.mini .row:nth-child(n+4){display:none}}
+.fab{display:none}
+@media(max-width:600px){.fab{display:grid;place-items:center;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:15;width:60px;height:60px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:32px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer}main.band{padding-bottom:90px}}
+
+/* vue en lignes (gradées, scellés, palmarès) */
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--page);border:1px solid var(--line);border-radius:12px;padding:8px 12px 8px 8px}
+.row:focus-visible{outline:3px solid var(--gold)}
+.row .art{width:52px;border-radius:6px}.row .slab,.row .qty{display:none}.row .ph{font-size:0;padding:0}.row .ph b{display:none}
+.row h3{font-size:15px;font-family:Rubik,sans-serif;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .s{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .rn{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:1px}.row .rn b{font-family:Sora,sans-serif;font-size:16px}
+.row .rn .s{font-size:12px}
+.rows.mini .row{grid-template-columns:36px minmax(0,1fr) auto;padding:6px 10px 6px 6px}.rows.mini .art{width:36px}
+.badge{display:inline-block;background:var(--gold);color:#17181c;font-weight:700;font-size:12px;border-radius:6px;padding:1px 7px;margin-top:3px}
+.focus{background:var(--page);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
+.ftiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.ftiles div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mute)}.ftiles b{display:block;color:var(--ink);font-size:18px;font-family:Sora,sans-serif}
+.glist{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.grow{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px}
+.grow.on{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
+.grow .badge{margin:0;min-width:46px;text-align:center}.grow .s{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grow .rn{text-align:right;font-size:13px}.grow .rn b{display:block;font-size:15px;font-family:Sora,sans-serif}
+@media(max-width:520px){.ftiles{grid-template-columns:1fr 1fr}}
 /* connexion */
 .login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(180deg,var(--red),var(--red2));padding:20px}
 .login form{background:var(--page);border-radius:20px;padding:26px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px}
@@ -146,14 +217,15 @@ select{height:44px;border:1.5px solid var(--line);border-radius:12px;background:
         <span class="delta num" id="tDelta">Chargement…</span>
         <div class="stats">
           <div class="stat"><b class="num" id="tInv">—</b><span>Investi</span></div>
-          <div class="stat"><b class="num" id="tPL">—</b><span>Plus-value latente</span></div>
+          <div class="stat"><b class="num" id="tPL">—</b><span id="tPLl">Plus-value latente</span></div>
           <div class="stat"><b class="num" id="tCount">—</b><span>Cartes et scellés</span></div>
         </div>
       </div>
       <div class="chartbox">
-        <h3>Valeur dans le temps</h3>
-        <div class="fig"><svg id="chart" aria-label="Courbe de valeur"></svg></div>
-        <div class="legend"><span><i></i>Valeur</span><span><i class="inv"></i>Investi</span><span id="lastUp"></span></div>
+        <div class="chead"><h3 id="chartTitle">Valeur dans le temps</h3>
+          <div class="range" id="range" role="group" aria-label="Période"><button data-r="30">1M</button><button data-r="91">3M</button><button data-r="182">6M</button><button data-r="365">1A</button><button data-r="0" class="on">Tout</button></div></div>
+        <div class="fig"><svg id="chart" aria-label="Courbe de valeur"></svg><div class="tip" id="tip" hidden></div></div>
+        <div class="legend"><span><i></i>Valeur</span><span id="legInv"><i class="inv"></i>Investi</span><span id="lastUp"></span></div>
       </div>
     </div>
   </div>
@@ -166,6 +238,18 @@ select{height:44px;border:1.5px solid var(--line);border-radius:12px;background:
   </div>
 </section>
 
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-h"><h2>Plus-value</h2><p id="dashSub">Valeur actuelle contre prix payé</p></div>
+    <div class="cats" id="cats"></div>
+    <div class="tops">
+      <div><h3>Meilleures plus-values</h3><div class="rows mini" id="topUp"></div></div>
+      <div><h3>Plus fortes baisses</h3><div class="rows mini" id="topDown"></div></div>
+    </div>
+    <p class="hint" id="noBuy"></p>
+  </div>
+</section>
+
 <nav class="tools" aria-label="Filtres">
   <div class="wrap">
     <input class="search" id="q" type="search" placeholder="Chercher une carte, une série, un numéro…" autocomplete="off">
@@ -173,7 +257,7 @@ select{height:44px;border:1.5px solid var(--line);border-radius:12px;background:
       <button data-t="all" class="on">Tout</button><button data-t="card">Cartes</button><button data-t="graded">Gradées</button><button data-t="sealed">Scellé</button>
     </div>
     <select id="sort" aria-label="Trier">
-      <option value="value">Valeur ↓</option><option value="pl">Plus-value ↓</option><option value="name">Nom A→Z</option><option value="set">Série</option><option value="recent">Ajout récent</option>
+      <option value="value">Valeur ↓</option><option value="pl">Plus-value ↓</option><option value="grade">Note ↓</option><option value="name">Nom A→Z</option><option value="set">Série</option><option value="recent">Ajout récent</option>
     </select>
     <button class="btn" id="addBtn">+ Ajouter</button>
   </div>
@@ -183,6 +267,7 @@ select{height:44px;border:1.5px solid var(--line);border-radius:12px;background:
   <div class="wrap">
     <div class="sec-h"><h2 id="listTitle">Toute la collection</h2><p id="listSub"></p></div>
     <div id="notice"></div>
+    <div id="focus"></div>
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty" hidden>Aucune carte ne correspond.</div>
     <p style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="copyCsv">Copier en CSV (Excel)</button><span id="copyMsg" style="color:var(--mute);font-size:14px;align-self:center"></span></p>
@@ -191,6 +276,7 @@ select{height:44px;border:1.5px solid var(--line);border-radius:12px;background:
 </div>
 
 <div class="veil" id="veil" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<button class="fab" id="fab" aria-label="Ajouter une carte" hidden>+</button>
 <div class="toast" id="toast" hidden></div>
 
 <script src="config.js"></script>
@@ -212,10 +298,23 @@ function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeou
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 const sb=window.supabase&&window.CFG&&!/SUPABASE_/.test(CFG.url)?supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}}):null;
-let items=[],hist=[],user=null,st={lang:'ALL',type:'all',q:'',sort:'value'},loaded=false;
+let items=[],hist=[],user=null,st={lang:'ALL',type:'all',q:'',sort:'value',grader:null,range:0},loaded=false;
 const isGraded=i=>i.cond==='Gradée'||!!i.grader;
 const tot=i=>(i.val||0)*(i.qty||1);
 const inv=i=>i.buy!=null?i.buy*(i.qty||1):null;
+const gain=i=>i.buy!=null?tot(i)-inv(i):null;
+const pctTxt=(p,base)=>base>0?` · ${p>=0?'+':''}${Math.round(p/base*100)} %`:'';
+const plTxt=(p,base)=>p==null?'—':`${p>=0?'+':''}${eur(p)}${pctTxt(p,base)}`;
+const plCls=p=>p==null?'':p>=0?'up':'down';
+// Bilan d'un groupe d'objets : la plus-value ne compte que les lignes avec un prix d'achat
+function sum(L){const r={n:0,v:0,i:0,vb:0,nobuy:0};L.forEach(i=>{r.n+=i.qty||1;r.v+=tot(i);if(i.buy!=null){r.i+=inv(i);r.vb+=tot(i)}else r.nobuy++});r.p=r.vb-r.i;return r}
+const catOf=i=>i.kind==='sealed'?'sealed':isGraded(i)?'graded':'card';
+const VERS=[['normal','Normale'],['reverse','Reverse'],['holo','Holo'],['1st edition','1re édition']];
+const RAW=['NM','EX','GD','PL','PO'];
+const GRADERS=['PCA','PSA','CGC','BGS','ACE','SGC','TAG','CCC'];
+// Gradeurs déjà utilisés dans la collection en premier (un gradeur saisi dans « Autre » y apparaît ensuite tout seul)
+function graderList(){const c={};items.forEach(i=>{if(i.grader)c[i.grader]=(c[i.grader]||0)+1});return[...Object.keys(c).sort((a,b)=>c[b]-c[a]),...GRADERS.filter(g=>!c[g])]}
+const LS={get:k=>{try{return localStorage.getItem('pk.'+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('pk.'+k,v)}catch(e){}}};
 
 // ---------- base de cartes (TCGdex) : images et cote Cardmarket
 const TLANG={FR:'fr',EN:'en',JP:'ja',ZH:'zh-cn',KO:'ko',IT:'it',DE:'de',ES:'es',PT:'pt',TH:'th',ID:'id'};
@@ -269,7 +368,7 @@ $('#loginForm').onsubmit=async e=>{
 $('#logout').onclick=async()=>{await sb.auth.signOut()};
 $('#prices').onclick=()=>refreshPrices();
 
-function show(logged){$('#login').hidden=logged;$('#app').hidden=!logged}
+function show(logged){$('#login').hidden=logged;$('#app').hidden=!logged;$('#fab').hidden=!logged}
 
 // ---------- données
 const fromRow=r=>{const o={...r,set:r.set_name};for(const k of ['buy','val','cm','pi','grade'])if(o[k]!=null)o[k]=+o[k];return o};
@@ -293,43 +392,98 @@ function artHTML(i,big){
   const inner=src?`<img src="${esc(src)}" alt="${esc(i.name)}" loading="lazy">`:`<div class="ph ${i.kind==='sealed'?'sealed':''}"><b>${esc(i.name)}</b>${esc(i.set||'')}${i.num?' · '+esc(i.num):''}</div>`;
   return `<div class="art">${inner}${slab}${q}</div>`;
 }
+const CATS=[['card','Cartes non gradées'],['graded','Gradées'],['sealed','Scellés']];
+function rowHTML(i){
+  const p=gain(i),g=isGraded(i)?`<span class="badge">${esc(i.grader||'Gradée')}${i.grade!=null?' '+esc(i.grade):''}</span>`:'';
+  return `<button class="row" data-id="${esc(i.id)}">${artHTML(i)}<div><h3>${esc(i.name)}${(i.qty||1)>1?' ×'+esc(i.qty):''}</h3><div class="s">${esc(i.set||'')}${i.num?' · '+esc(i.num):''} · ${esc(i.lang||'')}</div>${g}</div><div class="rn"><b class="num">${eur(tot(i))}</b><span class="s num">${i.buy!=null?'payé '+eur(inv(i)):'prix d\'achat ?'}</span>${p!=null?`<span class="pl num ${plCls(p)}">${plTxt(p,inv(i))}</span>`:''}</div></button>`;
+}
+function miniHTML(i){const p=gain(i);return `<button class="row" data-id="${esc(i.id)}">${artHTML(i)}<div><h3>${esc(i.name)}</h3><div class="s">${esc(i.set||'')}${isGraded(i)&&i.grader?' · '+esc(i.grader)+' '+esc(i.grade??''):''}</div></div><div class="rn"><span class="pl num ${plCls(p)}" style="font-size:14px;font-weight:600">${p>=0?'+':''}${eur(p)}</span><span class="s num">${pctTxt(p,inv(i)).replace(' · ','')}</span></div></button>`}
 function render(){
-  const all=items,T=all.reduce((s,i)=>s+tot(i),0),I=all.reduce((s,i)=>s+(inv(i)||0),0),IV=all.filter(i=>i.buy!=null).reduce((s,i)=>s+tot(i),0),N=all.reduce((s,i)=>s+(i.qty||1),0);
-  $('#tTotal').textContent=eur(T);$('#tInv').textContent=eur0(I);const pl=IV-I;$('#tPL').textContent=(pl>=0?'+':'')+eur0(pl);$('#tCount').textContent=N;
+  const all=items,S0=sum(all),T=S0.v,N=S0.n;
+  $('#tTotal').textContent=eur(T);$('#tInv').textContent=eur0(S0.i);$('#tPL').textContent=(S0.p>=0?'+':'')+eur0(S0.p);$('#tPLl').textContent='Plus-value'+(S0.i>0?` · ${S0.p>=0?'+':''}${Math.round(S0.p/S0.i*100)} %`:'');$('#tCount').textContent=N;
   const prev=hist.filter(h=>h.d<today()).slice(-1)[0];
   $('#tDelta').textContent=prev?`${T-prev.total>=0?'▲ +':'▼ '}${eur(T-prev.total)} depuis le ${fdate(prev.d)}`:'Premier relevé : la courbe se remplit chaque semaine';
-  const by={};all.forEach(i=>{const l=i.lang||'FR';(by[l]=by[l]||{v:0,n:0});by[l].v+=tot(i);by[l].n+=(i.qty||1)});
-  const max=Math.max(1,...Object.values(by).map(x=>x.v));
-  const rows=[['ALL',{v:T,n:N}],...Object.entries(by).sort((a,b)=>b[1].v-a[1].v)];
-  $('#countries').innerHTML=rows.map(([l,x])=>`<button class="ctry ${st.lang===l?'on':''}" data-l="${esc(l)}"><div class="top"><span><span class="code">${l==='ALL'?'★':esc(l)}</span>${esc(l==='ALL'?'Tous les pays':LANGS[l]||l)}</span><span class="num">${eur(x.v)}</span></div><div class="sub">${x.n} objet${x.n>1?'s':''}${l!=='ALL'&&T?' · '+Math.round(x.v/T*100)+' %':''}</div><div class="bar"><i style="width:${l==='ALL'?100:Math.max(2,x.v/max*100)}%"></i></div></button>`).join('');
+  // par pays
+  const by={};all.forEach(i=>{const l=i.lang||'FR';(by[l]=by[l]||[]).push(i)});
+  const bys=Object.entries(by).map(([l,L])=>[l,sum(L)]).sort((a,b)=>b[1].v-a[1].v);
+  const max=Math.max(1,...bys.map(x=>x[1].v));
+  $('#countries').innerHTML=[['ALL',S0],...bys].map(([l,x])=>`<button class="ctry ${st.lang===l?'on':''}" data-l="${esc(l)}"><div class="top"><span><span class="code">${l==='ALL'?'★':esc(l)}</span>${esc(l==='ALL'?'Tous les pays':LANGS[l]||l)}</span><span class="num">${eur(x.v)}</span></div><div class="sub">${x.n} objet${x.n>1?'s':''}${l!=='ALL'&&T?' · '+Math.round(x.v/T*100)+' %':''}${x.i>0?` · <span class="pl num ${plCls(x.p)}">${x.p>=0?'+':''}${eur0(x.p)}</span>`:''}</div><div class="bar"><i style="width:${l==='ALL'?100:Math.max(2,x.v/max*100)}%"></i></div></button>`).join('');
+  // plus-value (suit le filtre pays)
+  const inLang=all.filter(i=>st.lang==='ALL'||i.lang===st.lang);
+  $('#dashSub').textContent='Valeur actuelle contre prix payé'+(st.lang==='ALL'?'':' · '+(LANGS[st.lang]||st.lang));
+  $('#cats').innerHTML=CATS.map(([c,t])=>{const x=sum(inLang.filter(i=>catOf(i)===c));if(!x.n)return'';return `<button class="cat" data-t="${c==='card'?'card':c}"><div class="top"><span>${t}</span><span class="num">${eur(x.v)}</span></div><div class="sub"><span>${x.n} objet${x.n>1?'s':''} · payé ${eur0(x.i)}</span><span class="pl num ${plCls(x.i>0?x.p:null)}">${x.i>0?plTxt(x.p,x.i):'—'}</span></div></button>`}).join('')||'<p class="hint">Rien à afficher.</p>';
+  const withBuy=inLang.filter(i=>i.buy!=null).map(i=>[gain(i),i]);
+  const up=withBuy.filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,5),dn=withBuy.filter(x=>x[0]<0).sort((a,b)=>a[0]-b[0]).slice(0,5);
+  $('#topUp').innerHTML=up.map(x=>miniHTML(x[1])).join('')||'<p class="hint">Aucune carte au-dessus de son prix d\'achat.</p>';
+  $('#topDown').innerHTML=dn.map(x=>miniHTML(x[1])).join('')||'<p class="hint">Aucune carte sous son prix d\'achat.</p>';
+  const nb=inLang.filter(i=>i.buy==null).length;
+  $('#noBuy').textContent=nb?`${nb} ligne${nb>1?'s':''} sans prix d'achat : exclue${nb>1?'s':''} du calcul de plus-value.`:'';
+  // liste
   const q=st.q.trim().toLowerCase();
-  let L=all.filter(i=>(st.lang==='ALL'||i.lang===st.lang)&&(st.type==='all'||(st.type==='sealed'?i.kind==='sealed':st.type==='graded'?isGraded(i):i.kind!=='sealed'))&&(!q||[i.name,i.set,i.num,i.grader].join(' ').toLowerCase().includes(q)));
-  const S={value:(a,b)=>tot(b)-tot(a),pl:(a,b)=>((b.buy!=null?tot(b)-inv(b):-1e9)-(a.buy!=null?tot(a)-inv(a):-1e9)),name:(a,b)=>a.name.localeCompare(b.name,'fr'),set:(a,b)=>(a.set||'').localeCompare(b.set||'','fr')||(a.num||'').localeCompare(b.num||'','fr',{numeric:true}),recent:(a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))};
+  const inType=i=>st.type==='all'||(st.type==='sealed'?i.kind==='sealed':st.type==='graded'?isGraded(i):catOf(i)==='card');
+  const base=inLang.filter(inType);
+  let L=base.filter(i=>(!st.grader||st.type!=='graded'||(i.grader||'Sans gradeur')===st.grader)&&(!q||[i.name,i.set,i.num,i.grader].join(' ').toLowerCase().includes(q)));
+  const S={value:(a,b)=>tot(b)-tot(a),pl:(a,b)=>((gain(b)??-1e9)-(gain(a)??-1e9)),grade:(a,b)=>(b.grade??-1)-(a.grade??-1)||tot(b)-tot(a),name:(a,b)=>a.name.localeCompare(b.name,'fr'),set:(a,b)=>(a.set||'').localeCompare(b.set||'','fr')||(a.num||'').localeCompare(b.num||'','fr',{numeric:true}),recent:(a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))};
   L.sort(S[st.sort]);
-  $('#listTitle').textContent=st.lang==='ALL'?'Toute la collection':'Collection · '+(LANGS[st.lang]||st.lang);
+  const tt={all:'Toute la collection',card:'Cartes non gradées',graded:'Cartes gradées',sealed:'Scellés'}[st.type];
+  $('#listTitle').textContent=tt+(st.lang==='ALL'?'':' · '+(LANGS[st.lang]||st.lang));
   $('#listSub').textContent=`${L.length} ligne${L.length>1?'s':''} · ${eur(L.reduce((s,i)=>s+tot(i),0))}`;
-  $('#grid').innerHTML=L.map(i=>{const p=i.buy!=null?tot(i)-inv(i):null;return `<button class="pocket" data-id="${esc(i.id)}">${artHTML(i)}<div class="meta"><h3>${esc(i.name)}</h3><div class="s">${esc(i.set||'')}${i.num?' · '+esc(i.num):''}${i.ver==='reverse'?' · Reverse':''}</div><div class="price"><b class="num">${eur(tot(i))}</b>${p!=null?`<span class="pl num ${p>=0?'up':'down'}">${p>=0?'+':''}${eur(p)}</span>`:''}</div></div></button>`}).join('');
+  renderFocus(base);
+  const rows=st.type==='graded'||st.type==='sealed';
+  $('#grid').className=rows?'rows':'grid';
+  $('#grid').innerHTML=rows?L.map(rowHTML).join(''):L.map(i=>{const p=gain(i);return `<button class="pocket" data-id="${esc(i.id)}">${artHTML(i)}<div class="meta"><h3>${esc(i.name)}</h3><div class="s">${esc(i.set||'')}${i.num?' · '+esc(i.num):''}${i.ver==='reverse'?' · Reverse':''}</div><div class="price"><b class="num">${eur(tot(i))}</b>${p!=null?`<span class="pl num ${plCls(p)}">${p>=0?'+':''}${eur(p)}</span>`:''}</div></div></button>`}).join('');
   $('#empty').hidden=!loaded||L.length>0;
   drawChart();
 }
-const chart=$('#chart');
+// Bilan affiché au-dessus de la liste en vue Gradées ou Scellés
+function renderFocus(base){
+  const box=$('#focus');
+  if(st.type!=='graded'&&st.type!=='sealed'){box.innerHTML='';return}
+  if(!base.length){box.innerHTML='';return}
+  const x=sum(base);
+  let h=`<div class="focus"><div class="ftiles"><div><b class="num">${x.n}</b>${st.type==='graded'?'Cartes gradées':'Scellés'}</div><div><b class="num">${eur0(x.i)}</b>Payé</div><div><b class="num">${eur0(x.v)}</b>Valeur</div><div><b class="num pl ${plCls(x.i>0?x.p:null)}">${x.i>0?(x.p>=0?'+':'')+eur0(x.p):'—'}</b>Plus-value${x.i>0?pctTxt(x.p,x.i):''}</div></div>`;
+  if(st.type==='graded'){
+    const g={};base.forEach(i=>{const k=i.grader||'Sans gradeur';(g[k]=g[k]||[]).push(i)});
+    h+=`<div class="glist">`+Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([k,L])=>{const s=sum(L),notes={};L.forEach(i=>{if(i.grade!=null)notes[i.grade]=(notes[i.grade]||0)+(i.qty||1)});
+      const nt=Object.entries(notes).sort((a,b)=>b[0]-a[0]).map(([n,c])=>`${String(n).replace('.',',')}${c>1?' ×'+c:''}`).join(' · ');
+      return `<button class="grow ${st.grader===k?'on':''}" data-g="${esc(k)}"><span class="badge">${esc(k)}</span><span><span style="display:block;font-weight:600">${s.n} carte${s.n>1?'s':''}</span><span class="s">${nt?'Notes : '+esc(nt):'Notes non saisies'}</span></span><span class="rn"><b class="num">${eur0(s.v)}</b><span class="pl num ${plCls(s.i>0?s.p:null)}">${s.i>0?(s.p>=0?'+':'')+eur0(s.p):'—'}</span></span></button>`}).join('')+`</div>`;
+  }
+  if(x.nobuy)h+=`<p class="hint">${x.nobuy} ligne${x.nobuy>1?'s':''} sans prix d'achat, exclue${x.nobuy>1?'s':''} de la plus-value. Touche-la pour l'ajouter.</p>`;
+  box.innerHTML=h+'</div>';
+}
+const chart=$('#chart'),tip=$('#tip');let CH=null;
 function drawChart(){
   const W=chart.clientWidth,H=chart.clientHeight;if(!W||!H)return;
-  const T=items.reduce((s,i)=>s+tot(i),0),I=items.reduce((s,i)=>s+(inv(i)||0),0);
-  let pts=hist.map(h=>({d:h.d,v:+h.total,i:+h.invested}));
-  if(!pts.length||pts[pts.length-1].d!==today())pts.push({d:today(),v:T,i:I});
+  const L=st.lang==='ALL'?items:items.filter(i=>i.lang===st.lang),T=L.reduce((s,i)=>s+tot(i),0),I=L.reduce((s,i)=>s+(inv(i)||0),0);
+  const one=st.lang!=='ALL';
+  $('#chartTitle').textContent='Valeur dans le temps'+(one?' · '+(LANGS[st.lang]||st.lang):'');$('#legInv').hidden=one;
+  let pts=hist.map(h=>({d:String(h.d).slice(0,10),v:one?+((h.by_lang&&h.by_lang[st.lang])||0):+h.total,i:one?null:+h.invested}));
+  if(!pts.length||pts[pts.length-1].d!==today())pts.push({d:today(),v:T,i:one?null:I});
+  if(st.range){const c=new Date();c.setDate(c.getDate()-st.range);const cs=c.toISOString().slice(0,10);const f=pts.filter(p=>p.d>=cs);pts=f.length?f:pts.slice(-1)}
   const top=Math.max(...pts.flatMap(p=>[p.v,p.i||0]))*1.15||10,pl=W<520?8:46,pr=12,pt=14,pb=26;
   const x=k=>pts.length===1?pl+(W-pl-pr)/2:pl+k*(W-pl-pr)/(pts.length-1),y=v=>pt+(1-v/top)*(H-pt-pb);
   let g='';
   for(let t=0;t<=3;t++){const v=top*t/3,yy=y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="rgba(255,255,255,.15)"/>`;if(W>=520)g+=`<text x="${pl-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="rgba(255,255,255,.75)">${esc(eur0(v))}</text>`}
   const line=k=>pts.map((p,j)=>(j?'L':'M')+x(j)+' '+y(p[k]||0)).join(' ');
-  if(pts.length>1)g+=`<path d="${line('v')} L${x(pts.length-1)} ${y(0)} L${x(0)} ${y(0)}Z" fill="rgba(255,203,5,.18)"/><path d="${line('v')}" fill="none" stroke="#ffcb05" stroke-width="3" stroke-linejoin="round"/><path d="${line('i')}" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-dasharray="5 5"/>`;
-  else{const yy=y(pts[0].i||0);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-dasharray="5 5"/>`}
+  if(pts.length>1){g+=`<path d="${line('v')} L${x(pts.length-1)} ${y(0)} L${x(0)} ${y(0)}Z" fill="rgba(255,203,5,.18)"/><path d="${line('v')}" fill="none" stroke="#ffcb05" stroke-width="3" stroke-linejoin="round"/>`;if(!one)g+=`<path d="${line('i')}" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-dasharray="5 5"/>`}
+  else if(!one){const yy=y(pts[0].i||0);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-dasharray="5 5"/>`}
   pts.forEach((p,j)=>{g+=`<circle cx="${x(j)}" cy="${y(p.v)}" r="${j===pts.length-1?6:3.5}" fill="#ffcb05" stroke="#a9151c" stroke-width="2"/>`});
   const n=pts.length,step=Math.ceil(n/(W<520?3:6));
-  pts.forEach((p,j)=>{if(j%step===0||j===n-1)g+=`<text x="${x(j)}" y="${H-6}" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.75)">${esc(String(p.d).slice(8,10)+'/'+String(p.d).slice(5,7))}</text>`});
-  chart.innerHTML=g;
+  pts.forEach((p,j)=>{if((j%step===0&&(j===n-1||x(n-1)-x(j)>=48))||j===n-1)g+=`<text x="${x(j)}" y="${H-6}" text-anchor="${n>1&&j===0?'start':n>1&&j===n-1?'end':'middle'}" font-size="11" fill="rgba(255,255,255,.75)">${esc(String(p.d).slice(8,10)+'/'+String(p.d).slice(5,7))}</text>`});
+  chart.innerHTML=g+'<g id="hov"></g>';CH={pts,x,y,W,H,pt,pb};tip.hidden=true;
 }
+// Repère + bulle : survol à la souris, appui au doigt
+function hover(e){
+  if(!CH)return;const r=chart.getBoundingClientRect(),mx=e.clientX-r.left;let j=0,bd=1e9;
+  CH.pts.forEach((p,k)=>{const d=Math.abs(CH.x(k)-mx);if(d<bd){bd=d;j=k}});
+  const p=CH.pts[j],X=CH.x(j);
+  $('#hov').innerHTML=`<line x1="${X}" x2="${X}" y1="${CH.pt}" y2="${CH.H-CH.pb}" stroke="rgba(255,255,255,.6)" stroke-width="1"/><circle cx="${X}" cy="${CH.y(p.v)}" r="7" fill="#ffcb05" stroke="#fff" stroke-width="2"/>`;
+  tip.replaceChildren();const add=(cls,t)=>{const s=document.createElement(cls==='b'?'b':'span');if(cls!=='b')s.className=cls;s.textContent=t;tip.appendChild(s);if(cls!=='b')tip.appendChild(document.createElement('br'))};
+  add('b',eur(p.v));add('k','Valeur au '+fdate(p.d));if(p.i!=null)add('k','Investi '+eur0(p.i));
+  tip.hidden=false;const tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(CH.W-tw,X-tw/2))+'px';
+}
+chart.addEventListener('pointermove',hover);chart.addEventListener('pointerdown',hover);
+chart.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){tip.hidden=true;const h=$('#hov');if(h)h.innerHTML=''}});
 new ResizeObserver(drawChart).observe(chart);
 
 // ---------- fiches
@@ -337,92 +491,140 @@ const veil=$('#veil'),sheet=$('#sheet');
 const closeSheet=()=>{veil.hidden=true;sheet.innerHTML=''};
 veil.addEventListener('click',e=>{if(e.target===veil)closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!veil.hidden)closeSheet()});
-function formHTML(i){
-  const o=(arr,v)=>arr.map(a=>`<option ${a===v?'selected':''}>${esc(a)}</option>`).join('');
+const radios=(name,list,cur)=>`<div class="chips">${list.map(x=>{const[v,t]=Array.isArray(x)?x:[x,x];return `<label class="chip"><input type="radio" name="${name}" value="${esc(v)}" ${v===cur?'checked':''}><span>${esc(t)}</span></label>`}).join('')}</div>`;
+function formHTML(i,add){
+  const graded=isGraded(i);
   const lo=Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===(i.lang||'FR')?'selected':''}>${esc(v)} (${k})</option>`).join('');
   return `<div class="form">
-   ${i.id?'':`<label>Type<select name="kind"><option value="card">Carte</option><option value="sealed">Scellé</option></select></label><label>Nom<input name="name" required></label><label>Série / extension<input name="set" placeholder="ex. Équilibre Parfait"></label><label>Numéro<input name="num" placeholder="ex. 104/88"></label>`}
-   <label>Pays (langue)<select name="lang">${lo}</select></label>
-   <label>État<select name="cond">${o(CONDS,i.cond||'NM')}</select></label>
-   <label>Version<select name="ver">${o(['normal','reverse','holo','1st edition'],i.ver||'normal')}</select></label>
-   <label>Quantité<input name="qty" type="number" min="1" inputmode="numeric" value="${esc(i.qty||1)}"></label>
-   <label>Gradeur<select name="grader"><option value="">—</option>${o(['PSA','PCA','CGC','BGS','ACE','SGC','CCC','Autre'],i.grader)}</select></label>
-   <label>Note<input name="grade" inputmode="decimal" value="${esc(i.grade??'')}" placeholder="ex. 9.5"></label>
+   <details class="more full"><summary>${add?'Nom, série, numéro (saisie à la main)':'Modifier nom, série, numéro'}</summary><div class="form">
+     <label class="full">Nom<input name="name" value="${esc(i.name||'')}" autocomplete="off"></label>
+     <label>Série / extension<input name="set" value="${esc(i.set||'')}" placeholder="ex. Équilibre Parfait" autocomplete="off"></label>
+     <label>Numéro<input name="num" value="${esc(i.num||'')}" placeholder="ex. 104/88" autocomplete="off"></label></div></details>
+   <div class="fld full" data-card><span>État</span>${radios('cond',[...RAW,'Gradée'],graded?'Gradée':(i.cond||'NM'))}</div>
+   <div class="fld full" data-graded><span>Gradeur</span>${radios('grader',[...graderList(),['__other','Autre…']],i.grader||'')}<input name="grader_other" placeholder="Nom du gradeur, ex. NXR" maxlength="20" autocapitalize="characters" autocomplete="off" hidden></div>
+   <div class="fld full" data-graded><span>Note</span><div class="chips"><input name="grade" inputmode="decimal" value="${esc(i.grade??'')}" placeholder="ex. 9,5" style="width:88px" aria-label="Note">${['10','9.5','9','8.5','8'].map(g=>`<button type="button" class="chipb" data-g="${g}">${g.replace('.',',')}</button>`).join('')}</div></div>
+   <div class="fld full" data-card><span>Version</span>${radios('ver',VERS,i.ver||'normal')}</div>
+   ${add?'':`<label>Pays (langue)<select name="lang">${lo}</select></label>`}
+   <div class="fld"><span>Quantité</span><div class="step"><button type="button" data-d="-1" aria-label="Un de moins">−</button><input name="qty" type="number" min="1" inputmode="numeric" value="${esc(i.qty||1)}" aria-label="Quantité"><button type="button" data-d="1" aria-label="Un de plus">+</button></div></div>
    <label>Prix d'achat unitaire (€)<input name="buy" inputmode="decimal" value="${esc(i.buy??'')}" placeholder="facultatif"></label>
-   <label>Valeur unitaire (€)<input name="val" inputmode="decimal" value="${esc(i.val??'')}" placeholder="${i.id?'':'vide : je la remplis'}"></label>
-   <label class="full">Photo (facultatif)<input name="photo" type="file" accept="image/*"></label>
+   <label>Valeur unitaire (€)<input name="val" inputmode="decimal" value="${esc(i.val??'')}" placeholder="${add?'vide : je la remplis':''}"></label>
+   <div class="fld full"><span>Photo (facultatif)</span><div class="photo-row"><label class="btn ghost file">Prendre une photo<input type="file" name="photo_cam" accept="image/*" capture="environment"></label><label class="btn ghost file">Choisir une photo<input type="file" name="photo_lib" accept="image/*"></label><img class="thumb" alt="Aperçu de la photo" hidden></div></div>
   </div>`;
+}
+// Affiche seulement les champs utiles : gradeur et note si « Gradée », rien de tout ça pour un scellé
+function wireForm(form,kind0){
+  const E=form.elements,val=n=>(form.querySelector(`[name="${n}"]:checked`)||{}).value;
+  const sync=()=>{
+    const kind=E.kind?val('kind'):kind0,graded=val('cond')==='Gradée';
+    form.querySelectorAll('[data-card]').forEach(e=>e.hidden=kind==='sealed');
+    form.querySelectorAll('[data-graded]').forEach(e=>e.hidden=kind==='sealed'||!graded);
+    form.querySelectorAll('[data-search]').forEach(e=>e.hidden=kind==='sealed');
+    E.grader_other.hidden=val('grader')!=='__other';
+    return kind;
+  };
+  form.addEventListener('change',e=>{sync();if(e.target.name==='grader'&&e.target.value==='__other')E.grader_other.focus()});
+  form.querySelectorAll('.step button').forEach(b=>b.onclick=()=>{E.qty.value=Math.max(1,(parseInt(E.qty.value)||1)+ +b.dataset.d)});
+  form.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{E.grade.value=b.dataset.g.replace('.',',')});
+  const th=form.querySelector('.thumb'),ph=['photo_cam','photo_lib'];
+  ph.forEach((n,k)=>E[n].addEventListener('change',()=>{const f=E[n].files[0];if(!f)return;E[ph[1-k]].value='';if(th.src)URL.revokeObjectURL(th.src);th.src=URL.createObjectURL(f);th.hidden=false}));
+  form.sync=sync;form.clearPhoto=()=>{ph.forEach(n=>E[n].value='');th.hidden=true};
+  sync();
 }
 async function shrink(file){ // réduit la photo avant envoi
   const bmp=await createImageBitmap(file);const s=Math.min(1,800/Math.max(bmp.width,bmp.height));
   const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
   return await new Promise(r=>c.toBlob(r,'image/jpeg',.82));
 }
-async function readForm(base){
-  const f=new FormData(sheet.querySelector('form')),g=k=>(f.get(k)??'').toString().trim(),d={...base};
-  if(!base.id){d.kind=g('kind')||'card';d.name=g('name');d.set=g('set');d.num=g('num');d.src='À compléter';d.id='u'+Date.now().toString(36)}
-  d.lang=g('lang');d.cond=g('cond');d.ver=g('ver');d.qty=Math.max(1,parseInt(g('qty'))||1);
-  d.grader=g('grader')||null;d.grade=num(g('grade'));if(d.grader)d.cond='Gradée';
+async function readForm(form,base){
+  const f=new FormData(form),g=k=>(f.get(k)??'').toString().trim(),d={...base};
+  if(!base.id){d.kind=g('kind')||'card';d.src='À compléter';d.id='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+  const nm=g('name');if(nm){d.name=nm;d.set=g('set');d.num=g('num')}else if(!base.id)d.name='';
+  d.lang=g('lang')||d.lang||'FR';d.qty=Math.max(1,parseInt(g('qty'))||1);
+  if(d.kind!=='sealed'){
+    const c=g('cond')||'NM';d.ver=g('ver')||'normal';
+    if(c==='Gradée'){let gr=g('grader');if(gr==='__other')gr=g('grader_other').replace(/\s+/g,' ');d.cond='Gradée';d.grader=gr||null;d.grade=num(g('grade'))}
+    else{d.cond=c;d.grader=null;d.grade=null}
+  }else if(!base.id){d.cond=null;d.ver=null;d.grader=null;d.grade=null}
   d.buy=num(g('buy'));const v=num(g('val'));if(v!==(base.val??null)){d.val=v;if(v!=null)d.src='Manuel'}
-  const file=f.get('photo');
-  if(file&&file.size){const blob=await shrink(file),path=`${user.id}/${d.id}-${Date.now()}.jpg`;
+  const file=[f.get('photo_cam'),f.get('photo_lib')].find(x=>x&&x.size);
+  if(file){const blob=await shrink(file),path=`${user.id}/${d.id}-${Date.now()}.jpg`;
     const{error}=await sb.storage.from('pk-photos').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
     d.photo=sb.storage.from('pk-photos').getPublicUrl(path).data.publicUrl}
   return d;
 }
-async function save(d){
-  try{const{error}=await sb.from('pk_items').upsert(toRow(d));if(error)throw error;closeSheet();toast('Enregistré');await load()}
-  catch(err){toast('Échec : '+(err.message||'réessaie'))}
+async function save(d,keep){
+  try{const{error}=await sb.from('pk_items').upsert(toRow(d));if(error)throw error;if(!keep)closeSheet();toast(keep?'Ajoutée : '+d.name:'Enregistré');await load();return true}
+  catch(err){toast('Échec : '+(err.message||'réessaie'));return false}
 }
 function openItem(id){
   const i=items.find(x=>x.id===id);if(!i)return;
-  const p=i.buy!=null?tot(i)-inv(i):null,h=Array.isArray(i.hist)?i.hist:[];
+  const p=gain(i),h=Array.isArray(i.hist)?i.hist:[];
   sheet.innerHTML=`<button class="close" aria-label="Fermer">×</button><div class="sheet-grid"><div>${artHTML(i,true)}</div><div>
-   <h2>${esc(i.name)}</h2><div class="s">${esc(i.set||'')}${i.num?' · n° '+esc(i.num):''} · ${esc(LANGS[i.lang]||i.lang)}${i.ver&&i.ver!=='normal'?' · '+esc(i.ver):''}</div>
+   <h2>${esc(i.name)}</h2><div class="s">${esc(i.set||'')}${i.num?' · n° '+esc(i.num):''} · ${esc(LANGS[i.lang]||i.lang)}${i.ver&&i.ver!=='normal'?' · '+esc(i.ver):''}${isGraded(i)?' · '+esc(i.grader||'Gradée')+(i.grade!=null?' '+esc(String(i.grade).replace('.',',')):''):''}</div>
    <div class="kv"><div><b class="num">${eur(i.val)}</b>Valeur unitaire</div><div><b class="num">${eur(tot(i))}</b>Total (×${esc(i.qty||1)})</div>
-   <div><b class="num">${eur(i.buy)}</b>Prix d'achat</div><div><b class="num" style="color:${p==null?'inherit':p>=0?'var(--up)':'var(--down)'}">${p==null?'—':(p>=0?'+':'')+eur(p)}</b>Plus-value</div>
+   <div><b class="num">${eur(i.buy)}</b>Prix d'achat</div><div><b class="num" style="color:${p==null?'inherit':p>=0?'var(--up)':'var(--down)'}">${p==null?'—':(p>=0?'+':'')+eur(p)}</b>Plus-value${p!=null?pctTxt(p,inv(i)):''}</div>
    <div><b class="num">${eur(i.pi)}</b>Cote PokéItem</div><div><b class="num">${eur(i.cm)}</b>Cardmarket</div></div>
    ${h.length>1?'<div class="spark"><svg id="spark"></svg></div>':''}
    <p class="hint">Valeur retenue : ${esc(i.src||'—')}${i.up?' · mise à jour le '+esc(fdate(i.up)):''}.</p>
-   <form>${formHTML(i)}<div class="actions"><button class="btn" type="submit">Enregistrer</button><button class="btn danger" type="button" id="del">Supprimer</button></div></form>
+   <form>${formHTML(i)}<div class="actions sticky"><button class="btn" type="submit">Enregistrer</button><button class="btn danger" type="button" id="del">Supprimer</button></div></form>
   </div></div>`;
-  veil.hidden=false;sheet.querySelector('.close').onclick=closeSheet;
+  veil.hidden=false;sheet.scrollTop=0;sheet.querySelector('.close').onclick=closeSheet;
   if(h.length>1)requestAnimationFrame(()=>{const s=$('#spark'),W=s.clientWidth,H=s.clientHeight,vs=h.map(x=>+x.v),mx=Math.max(...vs)*1.1,mn=Math.min(...vs)*.9;s.innerHTML=`<path d="${h.map((x,j)=>(j?'L':'M')+(j*(W-8)/(h.length-1)+4)+' '+(H-4-(x.v-mn)/(mx-mn||1)*(H-8))).join(' ')}" fill="none" stroke="var(--red)" stroke-width="2.5"/>`});
-  sheet.querySelector('form').onsubmit=async e=>{e.preventDefault();try{await save(await readForm(i))}catch(err){toast('Photo non envoyée : '+err.message)}};
+  const form=sheet.querySelector('form');wireForm(form,i.kind||'card');
+  form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('[type=submit]');b.disabled=true;try{await save(await readForm(form,i))}catch(err){toast('Photo non envoyée : '+err.message)}b.disabled=false};
   const del=$('#del');del.onclick=async()=>{if(!del.dataset.ok){del.dataset.ok=1;del.textContent='Confirmer la suppression';return}const{error}=await sb.from('pk_items').delete().eq('id',i.id);if(error)toast('Suppression impossible');else{closeSheet();toast('Supprimé');load()}};
 }
 function openAdd(){
-  const lo=Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${k}</option>`).join('');
+  const L0=LANGS[LS.get('lang')]?LS.get('lang'):'FR';
+  const lo=Object.keys(LANGS).map(k=>`<option value="${k}" ${k===L0?'selected':''}>${k}</option>`).join('');
+  const hint='Exemples : « zygarde », « 104/88 », « dracaufeu 054 ». Sans accents, ça marche aussi.';
   sheet.innerHTML=`<button class="close" aria-label="Fermer">×</button><h2>Ajouter à la collection</h2>
-   <div class="finder"><div class="row"><select id="fLang" aria-label="Langue">${lo}</select><input id="fQ" type="search" placeholder="Nom, numéro (104/88) ou les deux" autocomplete="off"></div>
-   <div class="results" id="fRes"></div><div class="picked" id="fPicked">Exemples : « zygarde », « 104/88 », « dracaufeu 054 », « miaouss equilibre ». Sans accents, ça marche aussi.</div></div>
-   <form>${formHTML({})}<div class="actions"><button class="btn" type="submit">Ajouter</button></div></form>`;
-  veil.hidden=false;sheet.querySelector('.close').onclick=closeSheet;
+   <form><div class="fld" style="margin:12px 0 10px">${radios('kind',[['card','Carte'],['sealed','Scellé']],'card')}</div>
+   <div class="finder"><div class="row"><select name="lang" id="fLang" aria-label="Langue">${lo}</select><input id="fQ" type="search" enterkeyhint="search" placeholder="Nom, numéro (104/88) ou les deux" autocomplete="off" data-search></div>
+   <div class="results" id="fRes" data-search></div><div id="fPick" data-search></div><div class="picked" id="fPicked" data-search>${hint}</div></div>
+   ${formHTML({kind:'card',lang:L0},true)}
+   <div class="actions sticky"><button class="btn ghost" type="submit" data-more="1">Ajouter + une autre</button><button class="btn" type="submit">Ajouter</button></div></form>`;
+  veil.hidden=false;sheet.scrollTop=0;sheet.querySelector('.close').onclick=closeSheet;
+  const form=sheet.querySelector('form'),F=n=>form.elements[n],fQ=$('#fQ'),fRes=$('#fRes'),fPick=$('#fPick'),fPicked=$('#fPicked');
+  wireForm(form,'card');
   let pick=null,t=0,last=[];
-  const form=sheet.querySelector('form'),F=n=>form.elements[n];
-  const search=async()=>{const q=$('#fQ').value.trim(),l=$('#fLang').value;
-    const my=++t;if(q.length<2){$('#fRes').innerHTML='';return}
-    if(!CAT[l])$('#fRes').innerHTML='<span class="picked">Chargement du catalogue '+esc(l)+' (une seule fois, quelques secondes)…</span>';
+  const unpick=()=>{pick=null;fPick.innerHTML='';['name','set','num'].forEach(n=>F(n).value='')};
+  const search=async()=>{const q=fQ.value.trim(),l=F('lang').value;
+    const my=++t;if(q.length<2){fRes.innerHTML='';return}
+    if(!CAT[l])fRes.innerHTML='<span class="picked">Chargement du catalogue '+esc(l)+' (une seule fois, quelques secondes)…</span>';
     const cat=await loadCatalog(l);if(my!==t)return;
-    if(!cat){$('#fRes').innerHTML='<span class="picked">Catalogue indisponible, vérifie ta connexion.</span>';return}
-    last=findCards(cat,q);
-    $('#fRes').innerHTML=last.length?last.map((c,k)=>`<button type="button" class="res" data-k="${k}">${c.image?`<img src="${esc(c.image)}/low.webp" alt="" loading="lazy">`:'<img alt="">'}<span>${esc(c.name)}</span><span>${esc(c.setName||c.sid)} · ${esc(c.localId)}${c.off?'/'+esc(c.off):''}</span></button>`).join(''):'<span class="picked">Aucune carte trouvée. Essaie le nom seul, ou « numéro/total » comme 104/88.</span>'};
-  $('#fQ').addEventListener('input',()=>{clearTimeout(search.d);search.d=setTimeout(search,350)});
-  $('#fLang').addEventListener('change',()=>{F('lang').value=$('#fLang').value;search()});
-  $('#fRes').addEventListener('click',async e=>{const b=e.target.closest('.res');if(!b)return;
-    sheet.querySelectorAll('.res').forEach(x=>x.classList.toggle('on',x===b));$('#fPicked').textContent='Chargement de la fiche…';
-    const brief=last[+b.dataset.k],l=$('#fLang').value,card=await tapi(l,'/cards/'+encodeURIComponent(brief.id));
-    if(!card){$('#fPicked').textContent='Fiche introuvable, remplis à la main.';return}
-    const total=card.set&&card.set.cardCount&&card.set.cardCount.official;
-    pick={tid:card.id,img:imgOf(card),card};
-    F('kind').value='card';F('name').value=card.name||'';F('set').value=(card.set&&card.set.name)||'';F('num').value=total?`${card.localId}/${String(total).padStart(String(card.localId).length,'0')}`:card.localId;F('lang').value=l;
-    const cm=cmPrice(card,F('ver').value);
-    $('#fPicked').textContent=`Sélectionnée : ${card.name} · ${(card.set&&card.set.name)||''} · ${cm!=null?'Cardmarket '+eur(cm):'pas de cote Cardmarket'}`});
-  form.onsubmit=async e=>{e.preventDefault();try{const d=await readForm({});if(!d.name){toast('Indique au moins le nom');return}
-    if(pick){d.tid=pick.tid;d.img=pick.img;d.cm=cmPrice(pick.card,d.ver);if(d.val==null&&d.cm!=null&&!d.grader){d.val=d.cm;d.src=d.lang==='FR'?'Cardmarket (provisoire)':'Cardmarket'}}
-    d.hist=d.val!=null?[{d:today(),v:d.val}]:[];d.up=today();await save(d)}catch(err){toast('Photo non envoyée : '+err.message)}};
+    if(!cat){fRes.innerHTML='<span class="picked">Catalogue indisponible, vérifie ta connexion.</span>';return}
+    last=findCards(cat,q);fPicked.textContent=last.length?'Touche la bonne carte.':'';
+    fRes.innerHTML=last.length?last.map((c,k)=>`<button type="button" class="res" data-k="${k}">${c.image?`<img src="${esc(c.image)}/low.webp" alt="" loading="lazy">`:'<img alt="">'}<span>${esc(c.name)}</span><span>${esc(c.setName||c.sid)} · ${esc(c.localId)}${c.off?'/'+esc(c.off):''}</span></button>`).join(''):'<span class="picked">Aucune carte trouvée. Essaie le nom seul, ou « numéro/total » comme 104/88.</span>'};
+  fQ.addEventListener('input',()=>{clearTimeout(search.d);search.d=setTimeout(search,350)});
+  fQ.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(search.d);search();fQ.blur()}});
+  F('lang').addEventListener('change',()=>{unpick();search()});
+  form.addEventListener('change',e=>{if(e.target.name==='kind'){unpick();form.querySelector('.more').open=e.target.value==='sealed';if(e.target.value==='sealed')F('name').focus()}});
+  fRes.addEventListener('click',async e=>{const b=e.target.closest('.res');if(!b)return;
+    fRes.querySelectorAll('.res').forEach(x=>x.classList.toggle('on',x===b));fPicked.textContent='Chargement de la fiche…';
+    const brief=last[+b.dataset.k],l=F('lang').value,card=await tapi(l,'/cards/'+encodeURIComponent(brief.id));
+    if(!card){fPicked.textContent='Fiche introuvable, remplis à la main.';form.querySelector('.more').open=true;return}
+    const total=card.set&&card.set.cardCount&&card.set.cardCount.official,img=imgOf(card);
+    pick={tid:card.id,img,card};
+    F('name').value=card.name||'';F('set').value=(card.set&&card.set.name)||'';F('num').value=total?`${card.localId}/${String(total).padStart(String(card.localId).length,'0')}`:card.localId;
+    const cm=cmPrice(card,'normal');
+    fRes.innerHTML='';fPicked.textContent='';
+    fPick.innerHTML=`<div class="pickcard">${img?`<img src="${esc(img.replace(/\/high\.webp$/,'/low.webp'))}" alt="">`:'<img alt="">'}<div style="flex:1"><b>${esc(card.name)}</b><span>${esc(F('set').value)} · ${esc(F('num').value)} · ${cm!=null?'Cardmarket '+eur(cm):'pas de cote Cardmarket'}</span></div><button type="button" class="chipb" id="fChange">Changer</button></div>`;
+    $('#fChange').onclick=()=>{unpick();search();fQ.focus()};
+  });
+  const reset=name=>{unpick();fQ.value='';fRes.innerHTML='';['buy','val','grade'].forEach(n=>F(n).value='');F('qty').value=1;form.clearPhoto();
+    form.querySelector('.more').open=F('kind').value==='sealed';fPicked.textContent=`« ${name} » ajoutée. Cherche la suivante (état et version gardés).`;sheet.scrollTop=0;(F('kind').value==='sealed'?F('name'):fQ).focus()};
+  form.onsubmit=async e=>{e.preventDefault();const more=!!(e.submitter&&e.submitter.dataset.more),btns=form.querySelectorAll('.actions .btn');
+    btns.forEach(b=>b.disabled=true);
+    try{const d=await readForm(form,{});
+      if(!d.name){toast(d.kind==='sealed'?'Indique le nom du produit':'Choisis une carte ou indique son nom');form.querySelector('.more').open=true;F('name').focus();return}
+      if(pick&&d.kind==='card'){d.tid=pick.tid;d.img=pick.img;d.cm=cmPrice(pick.card,d.ver);if(d.val==null&&d.cm!=null&&!d.grader&&d.cond!=='Gradée'){d.val=d.cm;d.src=d.lang==='FR'?'Cardmarket (provisoire)':'Cardmarket'}}
+      d.hist=d.val!=null?[{d:today(),v:d.val}]:[];d.up=today();LS.set('lang',d.lang);
+      if(await save(d,more)&&more)reset(d.name);
+    }catch(err){toast('Photo non envoyée : '+err.message)}
+    finally{btns.forEach(b=>b.disabled=false)}};
+  fQ.focus();
 }
-
 // ---------- actualisation des prix depuis l'appli
 let busy=false;
 async function refreshPrices(){
@@ -447,11 +649,16 @@ async function refreshPrices(){
 
 // ---------- événements
 $('#countries').addEventListener('click',e=>{const b=e.target.closest('.ctry');if(b){st.lang=b.dataset.l;render()}});
-$('#types').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.type=b.dataset.t;document.querySelectorAll('#types button').forEach(x=>x.classList.toggle('on',x===b));render()});
+const setType=t=>{st.type=t;st.grader=null;if(t!=='graded'&&st.sort==='grade')st.sort='value';if(t==='graded'&&st.sort==='value')st.sort='grade';$('#sort').value=st.sort;document.querySelectorAll('#types button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));render()};
+$('#types').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setType(b.dataset.t)});
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('.cat');if(!b)return;setType(b.dataset.t);document.querySelector('.tools').scrollIntoView({behavior:'smooth'})});
+for(const s of ['#topUp','#topDown'])$(s).addEventListener('click',e=>{const b=e.target.closest('.row');if(b)openItem(b.dataset.id)});
+$('#focus').addEventListener('click',e=>{const b=e.target.closest('.grow');if(!b)return;st.grader=st.grader===b.dataset.g?null:b.dataset.g;render()});
+$('#range').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.range=+b.dataset.r;document.querySelectorAll('#range button').forEach(x=>x.classList.toggle('on',x===b));drawChart()});
 $('#q').addEventListener('input',e=>{st.q=e.target.value;render()});
 $('#sort').addEventListener('change',e=>{st.sort=e.target.value;render()});
-$('#grid').addEventListener('click',e=>{const b=e.target.closest('.pocket');if(b)openItem(b.dataset.id)});
-$('#addBtn').addEventListener('click',openAdd);
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.pocket,.row');if(b)openItem(b.dataset.id)});
+$('#addBtn').addEventListener('click',openAdd);$('#fab').addEventListener('click',openAdd);
 $('#copyCsv').addEventListener('click',async()=>{
   const cols=['name','set','num','lang','kind','ver','cond','grader','grade','qty','buy','val','src'];
   const csv=[['Nom','Série','Numéro','Pays','Type','Version','État','Gradeur','Note','Quantité','Prix achat','Valeur','Source'].join(';'),...items.map(i=>cols.map(c=>{let v=i[c]??'';if(typeof v==='number')v=String(v).replace('.',',');return '"'+String(v).replace(/"/g,'""')+'"'}).join(';'))].join('\n');
