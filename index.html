@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ma collection Pokémon</title>
+<meta name="theme-color" content="#d7262e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Collection">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#121316);--page:light-dark(#fff,#1b1d22);--ink:light-dark(#17181c,#ecebe7);--mute:light-dark(#62646b,#a3a5ad);--line:light-dark(#e3e0da,#2c2f36);--red:#d7262e;--red2:#a9151c;--gold:#ffcb05;--up:light-dark(#137a3c,#4fd17f);--down:light-dark(#b3261e,#ff7b72)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Sora,Rubik,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,14px)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* couverture */
+.cover{background:linear-gradient(180deg,var(--red),var(--red2));color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 0 clamp(24px,4vw,44px)}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:14px;opacity:.9}
+.topbar button{background:rgba(0,0,0,.2);border:0;border-radius:999px;color:#fff;padding:6px 12px;cursor:pointer;font-size:14px}
+.cover-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,3vw,40px)}
+.total{font-family:Sora,sans-serif;font-weight:700;font-size:clamp(40px,8vw,64px);line-height:1;margin:6px 0}
+.delta{display:inline-block;background:rgba(0,0,0,.22);border-radius:999px;padding:3px 12px;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:20px}
+.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:10px 12px}
+.stat b{display:block;font-family:Sora,sans-serif;font-size:20px}.stat span{font-size:13px;opacity:.85}
+.chartbox{background:rgba(0,0,0,.16);border-radius:18px;padding:14px 14px 8px;display:flex;flex-direction:column}
+.chartbox h3{font-size:15px;font-weight:500;opacity:.9}
+.fig{position:relative;min-height:220px;flex:1}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;font-size:13px;opacity:.9;flex-wrap:wrap}
+.legend i{display:inline-block;width:18px;height:3px;background:var(--gold);vertical-align:middle;margin-right:6px}
+.legend i.inv{background:none;border-top:2px dashed rgba(255,255,255,.8);height:0}
+@media(max-width:760px){.cover-grid{grid-template-columns:1fr}.fig{min-height:190px}}
+@media(max-width:480px){.topbar>span:first-child{display:none}.topbar{justify-content:flex-end}.topbar button{padding:6px 10px;font-size:13px}}
+
+/* sections */
+.band{padding:clamp(20px,3vw,34px) 0}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.sec-h h2{font-size:24px}.sec-h p{margin:0;color:var(--mute);font-size:14px}
+.countries{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.ctry{display:block;text-align:left;width:100%;background:var(--page);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.ctry.on{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
+.ctry .top{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.ctry .sub{color:var(--mute);font-size:13px;margin-top:2px}
+.bar{height:7px;border-radius:9px;background:var(--line);margin-top:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+.code{display:inline-grid;place-items:center;min-width:30px;height:22px;padding:0 6px;border-radius:6px;background:var(--ink);color:var(--page);font-size:12px;font-weight:600;margin-right:8px}
+
+/* outils */
+.tools{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 0}
+.tools .wrap{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 220px;height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--page);padding:0 14px}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--page)}
+.seg button{border:0;background:none;padding:0 13px;height:41px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--page)}
+select{height:44px;border:1.5px solid var(--line);border-radius:12px;background:var(--page);padding:0 10px}
+.btn{height:44px;border:0;border-radius:12px;padding:0 18px;background:var(--red);color:#fff;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--page);color:var(--ink);border:1.5px solid var(--line)}
+.btn.danger{background:none;color:var(--down);border:1.5px solid currentColor}
+.btn:disabled{opacity:.6}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:600px){.tools{position:static}.seg{flex:1 1 100%}.seg button{flex:1;padding:0 6px}select{flex:1}}
+
+/* grille */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:14px}
+.pocket{all:unset;box-sizing:border-box;cursor:pointer;background:var(--page);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:8px}
+.art{aspect-ratio:63/88;border-radius:9px;overflow:hidden;background:var(--line);position:relative}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;color:#fff;background:linear-gradient(160deg,#3a3f4b,#16181d);font-size:13px}
+.ph.sealed{background:linear-gradient(160deg,#d7262e,#5b0b10)}.ph b{font-family:Sora,sans-serif;font-size:15px;line-height:1.15;margin-bottom:4px}
+.slab{position:absolute;top:6px;left:6px;background:var(--gold);color:#17181c;font-weight:700;font-size:12px;border-radius:6px;padding:2px 7px}
+.qty{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.7);color:#fff;font-size:12px;border-radius:6px;padding:2px 7px}
+.meta h3{font-size:15px;font-family:Rubik,sans-serif;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta .s{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.price{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-top:4px}.price b{font-family:Sora,sans-serif;font-size:17px}
+.pl{font-size:12.5px}.pl.up{color:var(--up)}.pl.down{color:var(--down)}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+.note{background:var(--page);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:14px}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stats{grid-template-columns:1fr 1fr}.stat:last-child{grid-column:1/-1}}
+
+/* fiche */
+.veil{position:fixed;inset:0;background:rgba(10,10,14,.55);z-index:20;display:grid;place-items:center;padding:14px}
+.sheet{background:var(--page);border-radius:20px;width:min(860px,100%);max-height:92vh;overflow:auto;padding:clamp(16px,3vw,28px);position:relative}
+.sheet-grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px}
+.close{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--line);cursor:pointer;font-size:20px}
+.sheet h2{font-size:26px;padding-right:44px}.sheet .s{color:var(--mute);margin:4px 0 14px}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.kv div{background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--mute)}
+.kv b{display:block;color:var(--ink);font-size:17px;font-family:Sora,sans-serif}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}.form label.full{grid-column:1/-1}
+.form input,.form select{height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--page);padding:0 10px;color:var(--ink);width:100%}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.spark{height:70px;position:relative;margin:6px 0 12px}.spark svg{position:absolute;inset:0;width:100%;height:100%}
+.hint{font-size:13px;color:var(--mute);margin-top:10px}
+@media(max-width:640px){.sheet-grid{grid-template-columns:1fr}.sheet-grid .art{max-width:220px;margin:0 auto;width:100%}.veil{padding:0;place-items:end stretch}.sheet{border-radius:20px 20px 0 0;max-height:94vh;padding-bottom:calc(16px + env(safe-area-inset-bottom))}}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--page);padding:10px 16px;border-radius:12px;z-index:30;font-size:14px}
+
+/* recherche de carte */
+.finder{background:var(--bg);border-radius:14px;padding:12px;margin-bottom:14px}
+.finder .row{display:flex;gap:8px}.finder .row select{flex:0 0 auto}.finder .row input{flex:1;height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--page);padding:0 12px;color:var(--ink)}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px;max-height:300px;overflow:auto}
+.res{all:unset;cursor:pointer;border-radius:8px;overflow:hidden;background:var(--page);border:2px solid transparent;font-size:11px;text-align:center}
+.res.on{border-color:var(--red)}.res img{width:100%;aspect-ratio:63/88;object-fit:cover;display:block;background:var(--line)}.res span{display:block;padding:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picked{font-size:14px;margin-top:8px;color:var(--mute)}
+/* connexion */
+.login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(180deg,var(--red),var(--red2));padding:20px}
+.login form{background:var(--page);border-radius:20px;padding:26px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px}
+.login h1{font-size:26px}.login p{margin:0;color:var(--mute);font-size:14px}
+.login input{height:46px;border:1.5px solid var(--line);border-radius:12px;background:var(--page);padding:0 12px;color:var(--ink)}
+.login .link{background:none;border:0;color:var(--red);cursor:pointer;padding:4px;font-size:14px}
+.login .err{color:var(--down);font-size:14px}
+</style>
+</head>
+<body>
+
+<section class="login" id="login" hidden>
+  <form id="loginForm">
+    <img src="icons/icon-192.png" alt="" width="56" height="56" style="border-radius:14px">
+    <h1 id="lgTitle">Ma collection</h1>
+    <p id="lgSub">Connecte-toi pour retrouver tes cartes.</p>
+    <input id="lgEmail" type="email" autocomplete="email" placeholder="Adresse e-mail" required>
+    <input id="lgPass" type="password" autocomplete="current-password" placeholder="Mot de passe (8 caractères min.)" minlength="8" required>
+    <button class="btn" id="lgBtn" type="submit">Se connecter</button>
+    <button class="link" id="lgSwitch" type="button">Première fois ? Créer mon compte</button>
+    <div class="err" id="lgErr"></div>
+  </form>
+</section>
+
+<div id="app" hidden>
+<header class="cover">
+  <div class="wrap">
+    <div class="topbar"><span>Ma collection Pokémon</span><span><button id="prices">Actualiser les prix</button> <button id="logout">Déconnexion</button></span></div>
+    <div class="cover-grid">
+      <div>
+        <div class="total num" id="tTotal">—</div>
+        <span class="delta num" id="tDelta">Chargement…</span>
+        <div class="stats">
+          <div class="stat"><b class="num" id="tInv">—</b><span>Investi</span></div>
+          <div class="stat"><b class="num" id="tPL">—</b><span>Plus-value latente</span></div>
+          <div class="stat"><b class="num" id="tCount">—</b><span>Cartes et scellés</span></div>
+        </div>
+      </div>
+      <div class="chartbox">
+        <h3>Valeur dans le temps</h3>
+        <div class="fig"><svg id="chart" aria-label="Courbe de valeur"></svg></div>
+        <div class="legend"><span><i></i>Valeur</span><span><i class="inv"></i>Investi</span><span id="lastUp"></span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <div class="sec-h"><h2>Par pays</h2><p>Langue d'édition · touche pour filtrer</p></div>
+    <div class="countries" id="countries"></div>
+  </div>
+</section>
+
+<nav class="tools" aria-label="Filtres">
+  <div class="wrap">
+    <input class="search" id="q" type="search" placeholder="Chercher une carte, une série, un numéro…" autocomplete="off">
+    <div class="seg" id="types" role="group" aria-label="Type">
+      <button data-t="all" class="on">Tout</button><button data-t="card">Cartes</button><button data-t="graded">Gradées</button><button data-t="sealed">Scellé</button>
+    </div>
+    <select id="sort" aria-label="Trier">
+      <option value="value">Valeur ↓</option><option value="pl">Plus-value ↓</option><option value="name">Nom A→Z</option><option value="set">Série</option><option value="recent">Ajout récent</option>
+    </select>
+    <button class="btn" id="addBtn">+ Ajouter</button>
+  </div>
+</nav>
+
+<main class="band">
+  <div class="wrap">
+    <div class="sec-h"><h2 id="listTitle">Toute la collection</h2><p id="listSub"></p></div>
+    <div id="notice"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>Aucune carte ne correspond.</div>
+    <p style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="copyCsv">Copier en CSV (Excel)</button><span id="copyMsg" style="color:var(--mute);font-size:14px;align-self:center"></span></p>
+  </div>
+</main>
+</div>
+
+<div class="veil" id="veil" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const LANGS={FR:'France',JP:'Japon',ZH:'Chine',EN:'Anglais',KO:'Corée',IT:'Italie',DE:'Allemagne',ES:'Espagne',PT:'Portugal',TH:'Thaïlande',ID:'Indonésie'};
+const CONDS=['NM','EX','GD','PL','PO','Gradée'];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=v=>v==null||isNaN(v)?'—':new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR'}).format(v);
+const eur0=v=>v==null?'—':new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(v);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fdate=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'';
+const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?null:Math.round(n*100)/100};
+const safeUrl=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:null;
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+const sb=window.supabase&&window.CFG&&!/SUPABASE_/.test(CFG.url)?supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+let items=[],hist=[],user=null,st={lang:'ALL',type:'all',q:'',sort:'value'},loaded=false;
+const isGraded=i=>i.cond==='Gradée'||!!i.grader;
+const tot=i=>(i.val||0)*(i.qty||1);
+const inv=i=>i.buy!=null?i.buy*(i.qty||1):null;
+
+// ---------- base de cartes (TCGdex) : images et cote Cardmarket
+const TLANG={FR:'fr',EN:'en',JP:'ja',ZH:'zh-cn',KO:'ko',IT:'it',DE:'de',ES:'es',PT:'pt',TH:'th',ID:'id'};
+const tapi=(l,path)=>fetch('https://api.tcgdex.net/v2/'+(TLANG[l]||'fr')+path).then(r=>r.ok?r.json():null).catch(()=>null);
+function cmPrice(card,ver){const c=card&&card.pricing&&card.pricing.cardmarket;if(!c)return null;const v=ver==='reverse'?(c['trend-holo']??c['avg-holo']):(c.trend??c.avg);return typeof v==='number'?Math.round(v*100)/100:null}
+const imgOf=card=>card&&typeof card.image==='string'&&/^https:\/\/assets\.tcgdex\.net\//.test(card.image)?card.image+'/high.webp':null;
+
+// ---------- connexion
+let signup=false;
+$('#lgSwitch').onclick=()=>{signup=!signup;$('#lgBtn').textContent=signup?'Créer mon compte':'Se connecter';$('#lgSwitch').textContent=signup?'J\'ai déjà un compte':'Première fois ? Créer mon compte';$('#lgSub').textContent=signup?'Choisis ton mot de passe. Tu recevras un mail de confirmation.':'Connecte-toi pour retrouver tes cartes.';$('#lgErr').textContent=''};
+$('#loginForm').onsubmit=async e=>{
+  e.preventDefault();const email=$('#lgEmail').value.trim(),password=$('#lgPass').value;$('#lgErr').textContent='';$('#lgBtn').disabled=true;
+  try{
+    if(signup){const{error}=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0]}});if(error)throw error;$('#lgErr').style.color='var(--up)';$('#lgErr').textContent='Compte créé. Clique sur le lien reçu par mail, puis reviens ici te connecter.';signup=true;$('#lgSwitch').click()}
+    else{const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw error}
+  }catch(err){$('#lgErr').style.color='';$('#lgErr').textContent=/Invalid login/i.test(err.message)?'E-mail ou mot de passe incorrect.':/not confirmed/i.test(err.message)?'Confirme d\'abord ton adresse avec le lien reçu par mail.':err.message}
+  $('#lgBtn').disabled=false;
+};
+$('#logout').onclick=async()=>{await sb.auth.signOut()};
+$('#prices').onclick=()=>refreshPrices();
+
+function show(logged){$('#login').hidden=logged;$('#app').hidden=!logged}
+
+// ---------- données
+const fromRow=r=>{const o={...r,set:r.set_name};for(const k of ['buy','val','cm','pi','grade'])if(o[k]!=null)o[k]=+o[k];return o};
+function toRow(d){const r={...d,set_name:d.set};delete r.set;delete r.created_at;return r}
+async function load(manual){
+  const[a,b]=await Promise.all([sb.from('pk_items').select('*'),sb.from('pk_history').select('*').order('d')]);
+  if(a.error){$('#notice').innerHTML='<div class="note">Impossible de charger la collection. Vérifie ta connexion puis touche « Actualiser ».</div>';return}
+  items=a.data.map(fromRow);hist=(b.data||[]).map(h=>({...h,total:+h.total,invested:+h.invested}));loaded=true;
+  $('#notice').innerHTML=items.length?'':'<div class="note">Ta collection est vide pour l\'instant.</div>';
+  const m=hist.slice(-1)[0];$('#lastUp').textContent=m?'Prix du '+fdate(m.d):'';
+  render();if(manual)toast('Collection à jour');
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user)load()});
+
+// ---------- affichage
+function imgSrc(i){return safeUrl(i.photo)||safeUrl(i.img)}
+function artHTML(i){
+  const src=imgSrc(i);
+  const slab=isGraded(i)&&i.grader?`<span class="slab">${esc(i.grader)} ${esc(i.grade??'')}</span>`:'';
+  const q=(i.qty||1)>1?`<span class="qty">×${esc(i.qty)}</span>`:'';
+  const inner=src?`<img src="${esc(src)}" alt="${esc(i.name)}" loading="lazy">`:`<div class="ph ${i.kind==='sealed'?'sealed':''}"><b>${esc(i.name)}</b>${esc(i.set||'')}${i.num?' · '+esc(i.num):''}</div>`;
+  return `<div class="art">${inner}${slab}${q}</div>`;
+}
+function render(){
+  const all=items,T=all.reduce((s,i)=>s+tot(i),0),I=all.reduce((s,i)=>s+(inv(i)||0),0),IV=all.filter(i=>i.buy!=null).reduce((s,i)=>s+tot(i),0),N=all.reduce((s,i)=>s+(i.qty||1),0);
+  $('#tTotal').textContent=eur(T);$('#tInv').textContent=eur0(I);const pl=IV-I;$('#tPL').textContent=(pl>=0?'+':'')+eur0(pl);$('#tCount').textContent=N;
+  const prev=hist.filter(h=>h.d<today()).slice(-1)[0];
+  $('#tDelta').textContent=prev?`${T-prev.total>=0?'▲ +':'▼ '}${eur(T-prev.total)} depuis le ${fdate(prev.d)}`:'Premier relevé : la courbe se remplit chaque semaine';
+  const by={};all.forEach(i=>{const l=i.lang||'FR';(by[l]=by[l]||{v:0,n:0});by[l].v+=tot(i);by[l].n+=(i.qty||1)});
+  const max=Math.max(1,...Object.values(by).map(x=>x.v));
+  const rows=[['ALL',{v:T,n:N}],...Object.entries(by).sort((a,b)=>b[1].v-a[1].v)];
+  $('#countries').innerHTML=rows.map(([l,x])=>`<button class="ctry ${st.lang===l?'on':''}" data-l="${esc(l)}"><div class="top"><span><span class="code">${l==='ALL'?'★':esc(l)}</span>${esc(l==='ALL'?'Tous les pays':LANGS[l]||l)}</span><span class="num">${eur(x.v)}</span></div><div class="sub">${x.n} objet${x.n>1?'s':''}${l!=='ALL'&&T?' · '+Math.round(x.v/T*100)+' %':''}</div><div class="bar"><i style="width:${l==='ALL'?100:Math.max(2,x.v/max*100)}%"></i></div></button>`).join('');
+  const q=st.q.trim().toLowerCase();
+  let L=all.filter(i=>(st.lang==='ALL'||i.lang===st.lang)&&(st.type==='all'||(st.type==='sealed'?i.kind==='sealed':st.type==='graded'?isGraded(i):i.kind!=='sealed'))&&(!q||[i.name,i.set,i.num,i.grader].join(' ').toLowerCase().includes(q)));
+  const S={value:(a,b)=>tot(b)-tot(a),pl:(a,b)=>((b.buy!=null?tot(b)-inv(b):-1e9)-(a.buy!=null?tot(a)-inv(a):-1e9)),name:(a,b)=>a.name.localeCompare(b.name,'fr'),set:(a,b)=>(a.set||'').localeCompare(b.set||'','fr')||(a.num||'').localeCompare(b.num||'','fr',{numeric:true}),recent:(a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||''))};
+  L.sort(S[st.sort]);
+  $('#listTitle').textContent=st.lang==='ALL'?'Toute la collection':'Collection · '+(LANGS[st.lang]||st.lang);
+  $('#listSub').textContent=`${L.length} ligne${L.length>1?'s':''} · ${eur(L.reduce((s,i)=>s+tot(i),0))}`;
+  $('#grid').innerHTML=L.map(i=>{const p=i.buy!=null?tot(i)-inv(i):null;return `<button class="pocket" data-id="${esc(i.id)}">${artHTML(i)}<div class="meta"><h3>${esc(i.name)}</h3><div class="s">${esc(i.set||'')}${i.num?' · '+esc(i.num):''}${i.ver==='reverse'?' · Reverse':''}</div><div class="price"><b class="num">${eur(tot(i))}</b>${p!=null?`<span class="pl num ${p>=0?'up':'down'}">${p>=0?'+':''}${eur(p)}</span>`:''}</div></div></button>`}).join('');
+  $('#empty').hidden=!loaded||L.length>0;
+  drawChart();
+}
+const chart=$('#chart');
+function drawChart(){
+  const W=chart.clientWidth,H=chart.clientHeight;if(!W||!H)return;
+  const T=items.reduce((s,i)=>s+tot(i),0),I=items.reduce((s,i)=>s+(inv(i)||0),0);
+  let pts=hist.map(h=>({d:h.d,v:+h.total,i:+h.invested}));
+  if(!pts.length||pts[pts.length-1].d!==today())pts.push({d:today(),v:T,i:I});
+  const top=Math.max(...pts.flatMap(p=>[p.v,p.i||0]))*1.15||10,pl=W<520?8:46,pr=12,pt=14,pb=26;
+  const x=k=>pts.length===1?pl+(W-pl-pr)/2:pl+k*(W-pl-pr)/(pts.length-1),y=v=>pt+(1-v/top)*(H-pt-pb);
+  let g='';
+  for(let t=0;t<=3;t++){const v=top*t/3,yy=y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="rgba(255,255,255,.15)"/>`;if(W>=520)g+=`<text x="${pl-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="rgba(255,255,255,.75)">${esc(eur0(v))}</text>`}
+  const line=k=>pts.map((p,j)=>(j?'L':'M')+x(j)+' '+y(p[k]||0)).join(' ');
+  if(pts.length>1)g+=`<path d="${line('v')} L${x(pts.length-1)} ${y(0)} L${x(0)} ${y(0)}Z" fill="rgba(255,203,5,.18)"/><path d="${line('v')}" fill="none" stroke="#ffcb05" stroke-width="3" stroke-linejoin="round"/><path d="${line('i')}" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-dasharray="5 5"/>`;
+  else{const yy=y(pts[0].i||0);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="rgba(255,255,255,.8)" stroke-width="2" stroke-dasharray="5 5"/>`}
+  pts.forEach((p,j)=>{g+=`<circle cx="${x(j)}" cy="${y(p.v)}" r="${j===pts.length-1?6:3.5}" fill="#ffcb05" stroke="#a9151c" stroke-width="2"/>`});
+  const n=pts.length,step=Math.ceil(n/(W<520?3:6));
+  pts.forEach((p,j)=>{if(j%step===0||j===n-1)g+=`<text x="${x(j)}" y="${H-6}" text-anchor="middle" font-size="11" fill="rgba(255,255,255,.75)">${esc(String(p.d).slice(8,10)+'/'+String(p.d).slice(5,7))}</text>`});
+  chart.innerHTML=g;
+}
+new ResizeObserver(drawChart).observe(chart);
+
+// ---------- fiches
+const veil=$('#veil'),sheet=$('#sheet');
+const closeSheet=()=>{veil.hidden=true;sheet.innerHTML=''};
+veil.addEventListener('click',e=>{if(e.target===veil)closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!veil.hidden)closeSheet()});
+function formHTML(i){
+  const o=(arr,v)=>arr.map(a=>`<option ${a===v?'selected':''}>${esc(a)}</option>`).join('');
+  const lo=Object.entries(LANGS).map(([k,v])=>`<option value="${k}" ${k===(i.lang||'FR')?'selected':''}>${esc(v)} (${k})</option>`).join('');
+  return `<div class="form">
+   ${i.id?'':`<label>Type<select name="kind"><option value="card">Carte</option><option value="sealed">Scellé</option></select></label><label>Nom<input name="name" required></label><label>Série / extension<input name="set" placeholder="ex. Équilibre Parfait"></label><label>Numéro<input name="num" placeholder="ex. 104/88"></label>`}
+   <label>Pays (langue)<select name="lang">${lo}</select></label>
+   <label>État<select name="cond">${o(CONDS,i.cond||'NM')}</select></label>
+   <label>Version<select name="ver">${o(['normal','reverse','holo','1st edition'],i.ver||'normal')}</select></label>
+   <label>Quantité<input name="qty" type="number" min="1" inputmode="numeric" value="${esc(i.qty||1)}"></label>
+   <label>Gradeur<select name="grader"><option value="">—</option>${o(['PSA','PCA','CGC','BGS','ACE','SGC','CCC','Autre'],i.grader)}</select></label>
+   <label>Note<input name="grade" inputmode="decimal" value="${esc(i.grade??'')}" placeholder="ex. 9.5"></label>
+   <label>Prix d'achat unitaire (€)<input name="buy" inputmode="decimal" value="${esc(i.buy??'')}" placeholder="facultatif"></label>
+   <label>Valeur unitaire (€)<input name="val" inputmode="decimal" value="${esc(i.val??'')}" placeholder="${i.id?'':'vide : je la remplis'}"></label>
+   <label class="full">Photo (facultatif)<input name="photo" type="file" accept="image/*"></label>
+  </div>`;
+}
+async function shrink(file){ // réduit la photo avant envoi
+  const bmp=await createImageBitmap(file);const s=Math.min(1,800/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+}
+async function readForm(base){
+  const f=new FormData(sheet.querySelector('form')),g=k=>(f.get(k)??'').toString().trim(),d={...base};
+  if(!base.id){d.kind=g('kind')||'card';d.name=g('name');d.set=g('set');d.num=g('num');d.src='À compléter';d.id='u'+Date.now().toString(36)}
+  d.lang=g('lang');d.cond=g('cond');d.ver=g('ver');d.qty=Math.max(1,parseInt(g('qty'))||1);
+  d.grader=g('grader')||null;d.grade=num(g('grade'));if(d.grader)d.cond='Gradée';
+  d.buy=num(g('buy'));const v=num(g('val'));if(v!==(base.val??null)){d.val=v;if(v!=null)d.src='Manuel'}
+  const file=f.get('photo');
+  if(file&&file.size){const blob=await shrink(file),path=`${user.id}/${d.id}-${Date.now()}.jpg`;
+    const{error}=await sb.storage.from('pk-photos').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
+    d.photo=sb.storage.from('pk-photos').getPublicUrl(path).data.publicUrl}
+  return d;
+}
+async function save(d){
+  try{const{error}=await sb.from('pk_items').upsert(toRow(d));if(error)throw error;closeSheet();toast('Enregistré');await load()}
+  catch(err){toast('Échec : '+(err.message||'réessaie'))}
+}
+function openItem(id){
+  const i=items.find(x=>x.id===id);if(!i)return;
+  const p=i.buy!=null?tot(i)-inv(i):null,h=Array.isArray(i.hist)?i.hist:[];
+  sheet.innerHTML=`<button class="close" aria-label="Fermer">×</button><div class="sheet-grid"><div>${artHTML(i)}</div><div>
+   <h2>${esc(i.name)}</h2><div class="s">${esc(i.set||'')}${i.num?' · n° '+esc(i.num):''} · ${esc(LANGS[i.lang]||i.lang)}${i.ver&&i.ver!=='normal'?' · '+esc(i.ver):''}</div>
+   <div class="kv"><div><b class="num">${eur(i.val)}</b>Valeur unitaire</div><div><b class="num">${eur(tot(i))}</b>Total (×${esc(i.qty||1)})</div>
+   <div><b class="num">${eur(i.buy)}</b>Prix d'achat</div><div><b class="num" style="color:${p==null?'inherit':p>=0?'var(--up)':'var(--down)'}">${p==null?'—':(p>=0?'+':'')+eur(p)}</b>Plus-value</div>
+   <div><b class="num">${eur(i.pi)}</b>Cote PokéItem</div><div><b class="num">${eur(i.cm)}</b>Cardmarket</div></div>
+   ${h.length>1?'<div class="spark"><svg id="spark"></svg></div>':''}
+   <p class="hint">Valeur retenue : ${esc(i.src||'—')}${i.up?' · mise à jour le '+esc(fdate(i.up)):''}.</p>
+   <form>${formHTML(i)}<div class="actions"><button class="btn" type="submit">Enregistrer</button><button class="btn danger" type="button" id="del">Supprimer</button></div></form>
+  </div></div>`;
+  veil.hidden=false;sheet.querySelector('.close').onclick=closeSheet;
+  if(h.length>1)requestAnimationFrame(()=>{const s=$('#spark'),W=s.clientWidth,H=s.clientHeight,vs=h.map(x=>+x.v),mx=Math.max(...vs)*1.1,mn=Math.min(...vs)*.9;s.innerHTML=`<path d="${h.map((x,j)=>(j?'L':'M')+(j*(W-8)/(h.length-1)+4)+' '+(H-4-(x.v-mn)/(mx-mn||1)*(H-8))).join(' ')}" fill="none" stroke="var(--red)" stroke-width="2.5"/>`});
+  sheet.querySelector('form').onsubmit=async e=>{e.preventDefault();try{await save(await readForm(i))}catch(err){toast('Photo non envoyée : '+err.message)}};
+  const del=$('#del');del.onclick=async()=>{if(!del.dataset.ok){del.dataset.ok=1;del.textContent='Confirmer la suppression';return}const{error}=await sb.from('pk_items').delete().eq('id',i.id);if(error)toast('Suppression impossible');else{closeSheet();toast('Supprimé');load()}};
+}
+function openAdd(){
+  const lo=Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${k}</option>`).join('');
+  sheet.innerHTML=`<button class="close" aria-label="Fermer">×</button><h2>Ajouter à la collection</h2>
+   <div class="finder"><div class="row"><select id="fLang" aria-label="Langue">${lo}</select><input id="fQ" type="search" placeholder="Nom de la carte, ex. Dracaufeu" autocomplete="off"></div>
+   <div class="results" id="fRes"></div><div class="picked" id="fPicked">Cherche ta carte pour remplir la fiche automatiquement, ou remplis-la à la main.</div></div>
+   <form>${formHTML({})}<div class="actions"><button class="btn" type="submit">Ajouter</button></div></form>`;
+  veil.hidden=false;sheet.querySelector('.close').onclick=closeSheet;
+  let pick=null,t=0,last=[];
+  const form=sheet.querySelector('form'),F=n=>form.elements[n];
+  const search=async()=>{const q=$('#fQ').value.trim(),l=$('#fLang').value;if(q.length<2){$('#fRes').innerHTML='';return}
+    const my=++t;$('#fRes').innerHTML='<span class="picked">Recherche…</span>';
+    const r=await tapi(l,'/cards?name=like:'+encodeURIComponent(q)+'&pagination:itemsPerPage=40');if(my!==t)return;
+    last=Array.isArray(r)?r:[];
+    $('#fRes').innerHTML=last.length?last.map((c,k)=>`<button type="button" class="res" data-k="${k}">${c.image?`<img src="${esc(c.image)}/low.webp" alt="" loading="lazy">`:'<img alt="">'}<span>${esc(c.name)} · ${esc(c.localId)}</span></button>`).join(''):'<span class="picked">Aucune carte trouvée dans cette langue.</span>'};
+  $('#fQ').addEventListener('input',()=>{clearTimeout(search.d);search.d=setTimeout(search,350)});
+  $('#fLang').addEventListener('change',()=>{F('lang').value=$('#fLang').value;search()});
+  $('#fRes').addEventListener('click',async e=>{const b=e.target.closest('.res');if(!b)return;
+    sheet.querySelectorAll('.res').forEach(x=>x.classList.toggle('on',x===b));$('#fPicked').textContent='Chargement de la fiche…';
+    const brief=last[+b.dataset.k],l=$('#fLang').value,card=await tapi(l,'/cards/'+encodeURIComponent(brief.id));
+    if(!card){$('#fPicked').textContent='Fiche introuvable, remplis à la main.';return}
+    const total=card.set&&card.set.cardCount&&card.set.cardCount.official;
+    pick={tid:card.id,img:imgOf(card),card};
+    F('kind').value='card';F('name').value=card.name||'';F('set').value=(card.set&&card.set.name)||'';F('num').value=total?`${card.localId}/${String(total).padStart(String(card.localId).length,'0')}`:card.localId;F('lang').value=l;
+    const cm=cmPrice(card,F('ver').value);
+    $('#fPicked').textContent=`Sélectionnée : ${card.name} · ${(card.set&&card.set.name)||''} · ${cm!=null?'Cardmarket '+eur(cm):'pas de cote Cardmarket'}`});
+  form.onsubmit=async e=>{e.preventDefault();try{const d=await readForm({});if(!d.name){toast('Indique au moins le nom');return}
+    if(pick){d.tid=pick.tid;d.img=pick.img;d.cm=cmPrice(pick.card,d.ver);if(d.val==null&&d.cm!=null&&!d.grader){d.val=d.cm;d.src=d.lang==='FR'?'Cardmarket (provisoire)':'Cardmarket'}}
+    d.hist=d.val!=null?[{d:today(),v:d.val}]:[];d.up=today();await save(d)}catch(err){toast('Photo non envoyée : '+err.message)}};
+}
+
+// ---------- actualisation des prix depuis l'appli
+let busy=false;
+async function refreshPrices(){
+  if(busy)return;busy=true;const btn=$('#prices');btn.disabled=true;
+  const todo=items.filter(i=>i.tid&&i.kind!=='sealed'),changed=[];let n=0;
+  const one=async i=>{const card=await tapi(i.lang,'/cards/'+encodeURIComponent(i.tid));n++;btn.textContent=`Prix ${n}/${todo.length}`;
+    if(!card)return;const d={...i};let ch=false;const cm=cmPrice(card,i.ver);
+    if(cm!=null&&cm!==i.cm){d.cm=cm;ch=true}
+    if(!d.img){const im=imgOf(card);if(im){d.img=im;ch=true}}
+    if(/^Cardmarket/.test(i.src||'')&&!i.grader&&cm!=null&&cm!==i.val){d.val=cm;const h=(Array.isArray(i.hist)?i.hist:[]).filter(x=>x.d!==today());h.push({d:today(),v:cm});d.hist=h.slice(-104);ch=true}
+    if(ch){d.up=today();changed.push(d)}};
+  for(let k=0;k<todo.length;k+=6)await Promise.all(todo.slice(k,k+6).map(one));
+  try{
+    for(let k=0;k<changed.length;k+=50){const{error}=await sb.from('pk_items').upsert(changed.slice(k,k+50).map(toRow));if(error)throw error}
+    await load();
+    const T=items.reduce((s,i)=>s+tot(i),0),I=items.reduce((s,i)=>s+(inv(i)||0),0),by={};items.forEach(i=>{by[i.lang]=Math.round(((by[i.lang]||0)+tot(i))*100)/100});
+    await sb.from('pk_history').upsert({owner:user.id,d:today(),total:Math.round(T*100)/100,invested:Math.round(I*100)/100,by_lang:by,n:items.reduce((s,i)=>s+(i.qty||1),0)});
+    await load();toast(changed.length?`${changed.length} carte${changed.length>1?'s':''} mise${changed.length>1?'s':''} à jour`:'Aucun changement de prix');
+  }catch(err){toast('Échec de l\'enregistrement : '+(err.message||''))}
+  btn.textContent='Actualiser les prix';btn.disabled=false;busy=false;
+}
+
+// ---------- événements
+$('#countries').addEventListener('click',e=>{const b=e.target.closest('.ctry');if(b){st.lang=b.dataset.l;render()}});
+$('#types').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.type=b.dataset.t;document.querySelectorAll('#types button').forEach(x=>x.classList.toggle('on',x===b));render()});
+$('#q').addEventListener('input',e=>{st.q=e.target.value;render()});
+$('#sort').addEventListener('change',e=>{st.sort=e.target.value;render()});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.pocket');if(b)openItem(b.dataset.id)});
+$('#addBtn').addEventListener('click',openAdd);
+$('#copyCsv').addEventListener('click',async()=>{
+  const cols=['name','set','num','lang','kind','ver','cond','grader','grade','qty','buy','val','src'];
+  const csv=[['Nom','Série','Numéro','Pays','Type','Version','État','Gradeur','Note','Quantité','Prix achat','Valeur','Source'].join(';'),...items.map(i=>cols.map(c=>{let v=i[c]??'';if(typeof v==='number')v=String(v).replace('.',',');return '"'+String(v).replace(/"/g,'""')+'"'}).join(';'))].join('\n');
+  try{await navigator.clipboard.writeText(csv);$('#copyMsg').textContent='Copié : colle-le dans Excel.'}catch(e){$('#copyMsg').textContent='Copie refusée par le navigateur.'}
+});
+
+// ---------- démarrage
+if(!sb){show(true);$('#notice').innerHTML='<div class="note">L\'appli n\'est pas encore reliée à sa base de données.</div>';$('#tDelta').textContent='Configuration en cours'}
+else{
+  sb.auth.onAuthStateChange((_e,session)=>{const u=session?.user||null;if(u&&(!user||user.id!==u.id)){user=u;show(true);load()}else if(!u){user=null;items=[];show(false)}});
+  sb.auth.getSession().then(({data})=>{if(!data.session)show(false)});
+}
+}
+</script>
+</body>
+</html>
