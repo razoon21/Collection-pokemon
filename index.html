@@ -110,7 +110,7 @@ select{height:44px;border:1.5px solid var(--line);border-radius:12px;background:
 .finder .row{display:flex;gap:8px}.finder .row select{flex:0 0 auto}.finder .row input{flex:1;height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--page);padding:0 12px;color:var(--ink)}
 .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px;max-height:300px;overflow:auto}
 .res{all:unset;cursor:pointer;border-radius:8px;overflow:hidden;background:var(--page);border:2px solid transparent;font-size:11px;text-align:center}
-.res.on{border-color:var(--red)}.res img{width:100%;aspect-ratio:63/88;object-fit:cover;display:block;background:var(--line)}.res span{display:block;padding:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res.on{border-color:var(--red)}.res img{width:100%;aspect-ratio:63/88;object-fit:cover;display:block;background:var(--line)}.res span{display:block;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.res span+span{color:var(--mute);font-size:10px;padding-top:0}
 .picked{font-size:14px;margin-top:8px;color:var(--mute)}
 /* connexion */
 .login{min-height:100vh;display:grid;place-items:center;background:linear-gradient(180deg,var(--red),var(--red2));padding:20px}
@@ -222,6 +222,38 @@ const TLANG={FR:'fr',EN:'en',JP:'ja',ZH:'zh-cn',KO:'ko',IT:'it',DE:'de',ES:'es',
 const tapi=(l,path)=>fetch('https://api.tcgdex.net/v2/'+(TLANG[l]||'fr')+path).then(r=>r.ok?r.json():null).catch(()=>null);
 function cmPrice(card,ver){const c=card&&card.pricing&&card.pricing.cardmarket;if(!c)return null;const v=ver==='reverse'?(c['trend-holo']??c['avg-holo']):(c.trend??c.avg);return typeof v==='number'?Math.round(v*100)/100:null}
 const imgOf=card=>card&&typeof card.image==='string'&&/^https:\/\/assets\.tcgdex\.net\//.test(card.image)?card.image+'/high.webp':null;
+
+// ---------- catalogue complet d'une langue, cherché sur le téléphone
+const CAT={};
+const norm=x=>String(x||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’'`]/g,'').replace(/[-_.]/g,' ').replace(/\s+/g,' ').trim();
+const nnum=x=>String(x||'').toLowerCase().replace(/^([a-z]*)0+(?=\d)/,'$1');
+async function loadCatalog(l){
+  if(CAT[l])return CAT[l];
+  const[cards,sets]=await Promise.all([tapi(l,'/cards'),tapi(l,'/sets')]);
+  if(!Array.isArray(cards))return null;
+  const sm={};(Array.isArray(sets)?sets:[]).forEach((x,k)=>{sm[x.id]={name:x.name,off:x.cardCount&&x.cardCount.official,rank:k,n:norm(x.name)}});
+  const list=cards.map(c=>{const lid=String(c.localId),sid=c.id.slice(0,c.id.length-lid.length-1),x=sm[sid]||{};
+    return{id:c.id,localId:lid,name:c.name,image:typeof c.image==='string'&&/^https:\/\/assets\.tcgdex\.net\//.test(c.image)?c.image:null,sid,setName:x.name||'',off:x.off,rank:x.rank??-1,nn:norm(c.name),sn:x.n||'',ln:nnum(lid)}});
+  return CAT[l]={list};
+}
+function findCards(cat,q,asText){
+  let txt=' '+norm(q)+' ',num=null,total=null;
+  const m=txt.match(/ ([a-z]{0,6}\d{1,4}[a-z]?)\s*(?:\/\s*([a-z]{0,4}\d{1,4}))? /);
+  if(m&&!asText){num=nnum(m[1]);total=m[2]?nnum(m[2].replace(/^[a-z]+/,'')):null;txt=txt.replace(m[0],' ')}
+  const words=txt.trim().split(' ').filter(Boolean);
+  if(!num&&!words.length)return[];
+  const res=[];
+  for(const c of cat.list){
+    if(num&&c.ln!==num)continue;
+    if(total&&String(c.off||'')!==total)continue;
+    const hay=' '+c.nn+' '+c.sn+' ';
+    if(!words.every(w=>w.length<=2?hay.includes(' '+w+' '):hay.includes(w)))continue;
+    let sc=c.rank;if(words.length&&c.nn.startsWith(words[0]))sc+=1000;if(c.image)sc+=50;
+    res.push([sc,c]);
+  }
+  if(!res.length&&num&&!total&&!asText)return findCards(cat,q,true);
+  return res.sort((a,b)=>b[0]-a[0]).slice(0,60).map(x=>x[1]);
+}
 
 // ---------- connexion
 let signup=false;
@@ -362,17 +394,19 @@ function openItem(id){
 function openAdd(){
   const lo=Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${k}</option>`).join('');
   sheet.innerHTML=`<button class="close" aria-label="Fermer">×</button><h2>Ajouter à la collection</h2>
-   <div class="finder"><div class="row"><select id="fLang" aria-label="Langue">${lo}</select><input id="fQ" type="search" placeholder="Nom de la carte, ex. Dracaufeu" autocomplete="off"></div>
-   <div class="results" id="fRes"></div><div class="picked" id="fPicked">Cherche ta carte pour remplir la fiche automatiquement, ou remplis-la à la main.</div></div>
+   <div class="finder"><div class="row"><select id="fLang" aria-label="Langue">${lo}</select><input id="fQ" type="search" placeholder="Nom, numéro (104/88) ou les deux" autocomplete="off"></div>
+   <div class="results" id="fRes"></div><div class="picked" id="fPicked">Exemples : « zygarde », « 104/88 », « dracaufeu 054 », « miaouss equilibre ». Sans accents, ça marche aussi.</div></div>
    <form>${formHTML({})}<div class="actions"><button class="btn" type="submit">Ajouter</button></div></form>`;
   veil.hidden=false;sheet.querySelector('.close').onclick=closeSheet;
   let pick=null,t=0,last=[];
   const form=sheet.querySelector('form'),F=n=>form.elements[n];
-  const search=async()=>{const q=$('#fQ').value.trim(),l=$('#fLang').value;if(q.length<2){$('#fRes').innerHTML='';return}
-    const my=++t;$('#fRes').innerHTML='<span class="picked">Recherche…</span>';
-    const r=await tapi(l,'/cards?name=like:'+encodeURIComponent(q)+'&pagination:itemsPerPage=40');if(my!==t)return;
-    last=Array.isArray(r)?r:[];
-    $('#fRes').innerHTML=last.length?last.map((c,k)=>`<button type="button" class="res" data-k="${k}">${c.image?`<img src="${esc(c.image)}/low.webp" alt="" loading="lazy">`:'<img alt="">'}<span>${esc(c.name)} · ${esc(c.localId)}</span></button>`).join(''):'<span class="picked">Aucune carte trouvée dans cette langue.</span>'};
+  const search=async()=>{const q=$('#fQ').value.trim(),l=$('#fLang').value;
+    const my=++t;if(q.length<2){$('#fRes').innerHTML='';return}
+    if(!CAT[l])$('#fRes').innerHTML='<span class="picked">Chargement du catalogue '+esc(l)+' (une seule fois, quelques secondes)…</span>';
+    const cat=await loadCatalog(l);if(my!==t)return;
+    if(!cat){$('#fRes').innerHTML='<span class="picked">Catalogue indisponible, vérifie ta connexion.</span>';return}
+    last=findCards(cat,q);
+    $('#fRes').innerHTML=last.length?last.map((c,k)=>`<button type="button" class="res" data-k="${k}">${c.image?`<img src="${esc(c.image)}/low.webp" alt="" loading="lazy">`:'<img alt="">'}<span>${esc(c.name)}</span><span>${esc(c.setName||c.sid)} · ${esc(c.localId)}${c.off?'/'+esc(c.off):''}</span></button>`).join(''):'<span class="picked">Aucune carte trouvée. Essaie le nom seul, ou « numéro/total » comme 104/88.</span>'};
   $('#fQ').addEventListener('input',()=>{clearTimeout(search.d);search.d=setTimeout(search,350)});
   $('#fLang').addEventListener('change',()=>{F('lang').value=$('#fLang').value;search()});
   $('#fRes').addEventListener('click',async e=>{const b=e.target.closest('.res');if(!b)return;
