@@ -26,6 +26,7 @@ id, owner, kind (card|sealed), name, set_name, num, lang (FR, JP, ZH…), cond (
 - Cartes gradées et scellés : cote PokéItem.
 - Cartes JP et autres langues non gradées : tendance Cardmarket (src « Cardmarket »).
 - src « Manuel » : valeur fixée par Jason, ne jamais l'écraser.
+- Tâche planifiée « Complétion » toutes les 3 h (8 h 33 → 23 h 33) : images manquantes (TCGdex, sinon og:image PokéItem), cote des gradées, cartes « À compléter » / « Cardmarket (provisoire) ». Max 25 objets par passage.
 - Une tâche planifiée Claude met à jour les cotes PokéItem chaque dimanche soir. Le bouton « Actualiser les prix » de l'appli ne met à jour que la cote Cardmarket.
 
 ## Écrans
