@@ -14,6 +14,8 @@ Appli perso de Jason pour suivre sa collection de cartes Pokémon. Réponds en f
 - Images et cote Cardmarket : TCGdex (api.tcgdex.net / assets.tcgdex.net, CORS ouvert).
   - La recherche à l'ajout charge le catalogue complet d'une langue (`/v2/<lang>/cards`, environ 2 Mo) et cherche sur le téléphone.
   - Le service worker garde le catalogue en cache.
+- `noms.json` : noms des 1025 Pokémon [FR, EN, JA] (PokéAPI). Sert à chercher une carte japonaise en tapant le nom français, et à afficher le nom français dans les résultats JP.
+- Cote gradée : aucune source ouverte (surtout pour PCA). L'appli affiche la cote brute + un lien `app.pokeitem.fr/recherche?q=…` ; la vraie cote vient de PokéItem (tâche du dimanche ou Claude à la demande).
 - Images manquantes dans TCGdex : URL `cdn.pokeitem.fr` ou `cdn.tcgapi.io`, récupérée via la balise og:image de la page PokéItem de la carte.
 
 ## Champs de pk_items
