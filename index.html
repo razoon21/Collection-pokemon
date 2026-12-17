@@ -367,6 +367,8 @@ function findCards(cat,q,asText,lang){
     let sc=c.rank;if(words.length&&c.nn.startsWith(words[0]))sc+=1000;if(c.image)sc+=50;
     res.push([sc,c]);
   }
+  // « 1307/07 » : le total imprimé ne correspond pas toujours à celui de la série (Gem Packs chinois…) → on réessaie sans le total
+  if(!res.length&&num&&total&&!asText)return findCards(cat,q.replace(/\/\s*[a-z]{0,4}\d{1,4}/i,' '),false,lang);
   if(!res.length&&num&&!total&&!asText)return findCards(cat,q,true,lang);
   return res.sort((a,b)=>b[0]-a[0]).slice(0,60).map(x=>x[1]);
 }
@@ -631,7 +633,9 @@ function openAdd(){
     if(!cat){fRes.innerHTML='<span class="picked">Catalogue indisponible, vérifie ta connexion.</span>';return}
     last=findCards(cat,q,false,l);fPicked.textContent=last.length?'Touche la bonne carte.':'';
     fRes.innerHTML=last.length?last.map((c,k)=>{const fr=LATIN.has(l)?'':frNameOf(c),no=`${c.localId}${c.off?'/'+c.off:''}`;
-      return `<button type="button" class="res" data-k="${k}">${c.image?`<img src="${esc(c.image)}/low.webp" alt="" loading="lazy">`:`<div class="noimg"><b>${esc(fr||c.name)}</b><span>${esc(no)}</span><small>pas d'image</small></div>`}<span>${esc(c.name)}${fr?' · '+esc(fr):''}</span><span>${esc(c.setName||c.sid)} · ${esc(no)}</span></button>`}).join(''):'<span class="picked">Aucune carte trouvée. Essaie le nom seul, ou « numéro/total » comme 104/88. Introuvable ? Remplis la fiche à la main et ajoute ta photo.</span>'};
+      return `<button type="button" class="res" data-k="${k}">${c.image?`<img src="${esc(c.image)}/low.webp" alt="" loading="lazy">`:`<div class="noimg"><b>${esc(fr||c.name)}</b><span>${esc(no)}</span><small>pas d'image</small></div>`}<span>${esc(c.name)}${fr?' · '+esc(fr):''}</span><span>${esc(c.setName||c.sid)} · ${esc(no)}</span></button>`}).join(''):`<div style="grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:8px"><span class="picked">Aucune carte trouvée. Essaie le nom seul, ou « numéro/total » comme 104/88.</span><button type="button" class="chipb" id="fManual">Ajouter à la main</button><span class="picked" style="margin:0">Claude complète ensuite l'image et la cote PokéItem (passage toutes les 3 h).</span></div>`;
+    const mb=$('#fManual');if(mb)mb.onclick=()=>{const n=q.match(/[a-z]{0,6}\d{1,4}[a-z]?(?:\s*\/\s*[a-z]{0,4}\d{1,4})?/i),rest=(n?q.replace(n[0],' '):q).replace(/\s+/g,' ').trim();
+      unpick();if(n)F('num').value=n[0].replace(/\s+/g,'');if(rest)F('name').value=rest;form.querySelector('.more').open=true;fRes.innerHTML='';(rest?F('set'):F('name')).focus()}};
   fQ.addEventListener('input',()=>{clearTimeout(search.d);search.d=setTimeout(search,350)});
   fQ.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(search.d);search();fQ.blur()}});
   F('lang').addEventListener('change',()=>{unpick();search()});
