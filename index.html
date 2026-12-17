@@ -111,6 +111,8 @@ select{height:44px;border:1.5px solid var(--line);border-radius:12px;background:
 .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px;max-height:300px;overflow:auto}
 .res{all:unset;cursor:pointer;border-radius:8px;overflow:hidden;background:var(--page);border:2px solid transparent;font-size:11px;text-align:center}
 .res.on{border-color:var(--red)}.res img{width:100%;aspect-ratio:63/88;object-fit:cover;display:block;background:var(--line)}.res span{display:block;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.res span+span{color:var(--mute);font-size:10px;padding-top:0}
+.noimg{aspect-ratio:63/88;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;padding:6px;text-align:center;background:linear-gradient(160deg,#3a3f4b,#16181d);color:#fff}.noimg b{font-size:12px;line-height:1.15;white-space:normal}.noimg span{font-size:11px}.noimg small{font-size:9px;opacity:.7}
+.ginfo{grid-column:1/-1;background:var(--bg);border-left:4px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--ink)}.ginfo a{color:var(--red);font-weight:600}.ginfo b{font-family:Sora,sans-serif}
 .picked{font-size:14px;margin-top:8px;color:var(--mute)}
 .pickcard{display:flex;gap:10px;align-items:center;margin-top:10px;background:var(--page);border:1.5px solid var(--red);border-radius:12px;padding:8px}
 .pickcard img{width:44px;aspect-ratio:63/88;object-fit:cover;border-radius:5px;background:var(--line)}
@@ -335,22 +337,37 @@ async function loadCatalog(l){
     return{id:c.id,localId:lid,name:c.name,image:typeof c.image==='string'&&/^https:\/\/assets\.tcgdex\.net\//.test(c.image)?c.image:null,sid,setName:x.name||'',off:x.off,rank:x.rank??-1,nn:norm(c.name),sn:x.n||'',ln:nnum(lid)}});
   return CAT[l]={list};
 }
-function findCards(cat,q,asText){
+let NOMS=null;
+async function loadNames(){
+  if(NOMS)return NOMS;
+  const a=await fetch('noms.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
+  NOMS={toJa:{},ja:[]};
+  for(const[fr,en,ja]of a){const j=norm(ja);NOMS.toJa[norm(fr)]=j;NOMS.toJa[norm(en)]=j;NOMS.ja.push([j,fr])}
+  NOMS.ja.sort((x,y)=>y[0].length-x[0].length);
+  return NOMS;
+}
+const LATIN=new Set(['FR','EN','IT','DE','ES','PT','ID']);
+// Nom français d'une carte japonaise / chinoise / coréenne (pour la lire dans les résultats)
+function frNameOf(c){if(!NOMS)return'';for(const[j,fr]of NOMS.ja)if(j.length>1&&c.nn.includes(j))return fr;return''}
+function findCards(cat,q,asText,lang){
   let txt=' '+norm(q)+' ',num=null,total=null;
   const m=txt.match(/ ([a-z]{0,6}\d{1,4}[a-z]?)\s*(?:\/\s*([a-z]{0,4}\d{1,4}))? /);
   if(m&&!asText){num=nnum(m[1]);total=m[2]?nnum(m[2].replace(/^[a-z]+/,'')):null;txt=txt.replace(m[0],' ')}
-  const words=txt.trim().split(' ').filter(Boolean);
+  let words=txt.trim().split(' ').filter(Boolean);
+  // En japonais : « palkia » devient パルキア, « mega » devient メガ
+  if(lang&&!LATIN.has(lang)&&NOMS){const extra={mega:norm('メガ'),mege:norm('メガ')};words=words.map(w=>NOMS.toJa[w]||extra[w]||w)}
   if(!num&&!words.length)return[];
   const res=[];
   for(const c of cat.list){
     if(num&&c.ln!==num)continue;
     if(total&&String(c.off||'')!==total)continue;
     const hay=' '+c.nn+' '+c.sn+' ';
-    if(!words.every(w=>w.length<=2?hay.includes(' '+w+' '):hay.includes(w)))continue;
+    const strict=!lang||LATIN.has(lang);
+    if(!words.every(w=>strict&&w.length<=2?hay.includes(' '+w+' '):hay.includes(w)))continue;
     let sc=c.rank;if(words.length&&c.nn.startsWith(words[0]))sc+=1000;if(c.image)sc+=50;
     res.push([sc,c]);
   }
-  if(!res.length&&num&&!total&&!asText)return findCards(cat,q,true);
+  if(!res.length&&num&&!total&&!asText)return findCards(cat,q,true,lang);
   return res.sort((a,b)=>b[0]-a[0]).slice(0,60).map(x=>x[1]);
 }
 
@@ -503,6 +520,7 @@ function formHTML(i,add){
    <div class="fld full" data-card><span>État</span>${radios('cond',[...RAW,'Gradée'],graded?'Gradée':(i.cond||'NM'))}</div>
    <div class="fld full" data-graded><span>Gradeur</span>${radios('grader',[...graderList(),['__other','Autre…']],i.grader||'')}<input name="grader_other" placeholder="Nom du gradeur, ex. NXR" maxlength="20" autocapitalize="characters" autocomplete="off" hidden></div>
    <div class="fld full" data-graded><span>Note</span><div class="chips"><input name="grade" inputmode="decimal" value="${esc(i.grade??'')}" placeholder="ex. 9,5" style="width:88px" aria-label="Note">${['10','9.5','9','8.5','8'].map(g=>`<button type="button" class="chipb" data-g="${g}">${g.replace('.',',')}</button>`).join('')}</div></div>
+   <div class="ginfo" data-ginfo hidden></div>
    <div class="fld full" data-card><span>Version</span>${radios('ver',VERS,i.ver||'normal')}</div>
    ${add?'':`<label>Pays (langue)<select name="lang">${lo}</select></label>`}
    <div class="fld"><span>Quantité</span><div class="step"><button type="button" data-d="-1" aria-label="Un de moins">−</button><input name="qty" type="number" min="1" inputmode="numeric" value="${esc(i.qty||1)}" aria-label="Quantité"><button type="button" data-d="1" aria-label="Un de plus">+</button></div></div>
@@ -529,6 +547,22 @@ function wireForm(form,kind0){
   ph.forEach((n,k)=>E[n].addEventListener('change',()=>{const f=E[n].files[0];if(!f)return;E[ph[1-k]].value='';if(th.src)URL.revokeObjectURL(th.src);th.src=URL.createObjectURL(f);th.hidden=false}));
   form.sync=sync;form.clearPhoto=()=>{ph.forEach(n=>E[n].value='');th.hidden=true};
   sync();
+}
+// Encart « valeur gradée » : visible dès que l'état est « Gradée » ; cote brute + lien vers la cote PokéItem
+function bindGradeInfo(form,ctx){
+  const box=form.querySelector('[data-ginfo]');if(!box)return()=>{};
+  const E=form.elements,val=n=>(form.querySelector(`[name="${n}"]:checked`)||{}).value;
+  const upd=()=>{const kind=E.kind?val('kind'):'card';
+    if(kind==='sealed'||val('cond')!=='Gradée'){box.hidden=true;return}
+    let g=val('grader')||'';if(g==='__other')g=(E.grader_other.value||'').trim();const n=(E.grade.value||'').trim(),c=ctx();
+    const q=[c.name,(c.num||'').split('/')[0],g,n].filter(Boolean).join(' ');
+    const known=c.pi!=null&&/gradée/.test(c.src||'')?`<div>Cote PokéItem enregistrée : <b>${esc(eur(c.pi))}</b></div>`:'';
+    box.innerHTML=`${known}<div>Carte brute (Cardmarket) : <b>${c.cm!=null?esc(eur(c.cm)):'—'}</b></div>
+      <div style="margin-top:4px">La cote d'une gradée${g?' '+esc(g):''}${n?' '+esc(n):''} n'existe que sur PokéItem : ${c.name?`<a href="https://app.pokeitem.fr/recherche?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">voir la cote ↗</a>`:'choisis d\'abord la carte'}. Reporte-la dans « Valeur unitaire » ; sinon je la mets à jour dimanche.</div>`;
+    box.hidden=false};
+  form.addEventListener('change',upd);form.addEventListener('input',e=>{if(e.target.name==='grade'||e.target.name==='grader_other')upd()});
+  form.querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>setTimeout(upd)));
+  upd();return upd;
 }
 async function shrink(file){ // réduit la photo avant envoi
   const bmp=await createImageBitmap(file);const s=Math.min(1,800/Math.max(bmp.width,bmp.height));
@@ -570,14 +604,14 @@ function openItem(id){
   </div></div>`;
   veil.hidden=false;sheet.scrollTop=0;sheet.querySelector('.close').onclick=closeSheet;
   if(h.length>1)requestAnimationFrame(()=>{const s=$('#spark'),W=s.clientWidth,H=s.clientHeight,vs=h.map(x=>+x.v),mx=Math.max(...vs)*1.1,mn=Math.min(...vs)*.9;s.innerHTML=`<path d="${h.map((x,j)=>(j?'L':'M')+(j*(W-8)/(h.length-1)+4)+' '+(H-4-(x.v-mn)/(mx-mn||1)*(H-8))).join(' ')}" fill="none" stroke="var(--red)" stroke-width="2.5"/>`});
-  const form=sheet.querySelector('form');wireForm(form,i.kind||'card');
+  const form=sheet.querySelector('form');wireForm(form,i.kind||'card');bindGradeInfo(form,()=>i);
   form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('[type=submit]');b.disabled=true;try{await save(await readForm(form,i))}catch(err){toast('Photo non envoyée : '+err.message)}b.disabled=false};
   const del=$('#del');del.onclick=async()=>{if(!del.dataset.ok){del.dataset.ok=1;del.textContent='Confirmer la suppression';return}const{error}=await sb.from('pk_items').delete().eq('id',i.id);if(error)toast('Suppression impossible');else{closeSheet();toast('Supprimé');load()}};
 }
 function openAdd(){
   const L0=LANGS[LS.get('lang')]?LS.get('lang'):'FR';
   const lo=Object.keys(LANGS).map(k=>`<option value="${k}" ${k===L0?'selected':''}>${k}</option>`).join('');
-  const hint='Exemples : « zygarde », « 104/88 », « dracaufeu 054 ». Sans accents, ça marche aussi.';
+  const hint='Exemples : « zygarde », « 104/88 », « dracaufeu 054 ». En japonais, tape le nom en français (« palkia 045/066 ») : l\'appli le traduit.';
   sheet.innerHTML=`<button class="close" aria-label="Fermer">×</button><h2>Ajouter à la collection</h2>
    <form><div class="fld" style="margin:12px 0 10px">${radios('kind',[['card','Carte'],['sealed','Scellé']],'card')}</div>
    <div class="finder"><div class="row"><select name="lang" id="fLang" aria-label="Langue">${lo}</select><input id="fQ" type="search" enterkeyhint="search" placeholder="Nom, numéro (104/88) ou les deux" autocomplete="off" data-search></div>
@@ -588,14 +622,16 @@ function openAdd(){
   const form=sheet.querySelector('form'),F=n=>form.elements[n],fQ=$('#fQ'),fRes=$('#fRes'),fPick=$('#fPick'),fPicked=$('#fPicked');
   wireForm(form,'card');
   let pick=null,t=0,last=[];
+  const gUpd=bindGradeInfo(form,()=>({name:F('name').value,num:F('num').value,cm:pick?cmPrice(pick.card,(form.querySelector('[name=ver]:checked')||{}).value):null}));
   const unpick=()=>{pick=null;fPick.innerHTML='';['name','set','num'].forEach(n=>F(n).value='')};
   const search=async()=>{const q=fQ.value.trim(),l=F('lang').value;
     const my=++t;if(q.length<2){fRes.innerHTML='';return}
     if(!CAT[l])fRes.innerHTML='<span class="picked">Chargement du catalogue '+esc(l)+' (une seule fois, quelques secondes)…</span>';
-    const cat=await loadCatalog(l);if(my!==t)return;
+    const[cat]=await Promise.all([loadCatalog(l),LATIN.has(l)?null:loadNames()]);if(my!==t)return;
     if(!cat){fRes.innerHTML='<span class="picked">Catalogue indisponible, vérifie ta connexion.</span>';return}
-    last=findCards(cat,q);fPicked.textContent=last.length?'Touche la bonne carte.':'';
-    fRes.innerHTML=last.length?last.map((c,k)=>`<button type="button" class="res" data-k="${k}">${c.image?`<img src="${esc(c.image)}/low.webp" alt="" loading="lazy">`:'<img alt="">'}<span>${esc(c.name)}</span><span>${esc(c.setName||c.sid)} · ${esc(c.localId)}${c.off?'/'+esc(c.off):''}</span></button>`).join(''):'<span class="picked">Aucune carte trouvée. Essaie le nom seul, ou « numéro/total » comme 104/88.</span>'};
+    last=findCards(cat,q,false,l);fPicked.textContent=last.length?'Touche la bonne carte.':'';
+    fRes.innerHTML=last.length?last.map((c,k)=>{const fr=LATIN.has(l)?'':frNameOf(c),no=`${c.localId}${c.off?'/'+c.off:''}`;
+      return `<button type="button" class="res" data-k="${k}">${c.image?`<img src="${esc(c.image)}/low.webp" alt="" loading="lazy">`:`<div class="noimg"><b>${esc(fr||c.name)}</b><span>${esc(no)}</span><small>pas d'image</small></div>`}<span>${esc(c.name)}${fr?' · '+esc(fr):''}</span><span>${esc(c.setName||c.sid)} · ${esc(no)}</span></button>`}).join(''):'<span class="picked">Aucune carte trouvée. Essaie le nom seul, ou « numéro/total » comme 104/88. Introuvable ? Remplis la fiche à la main et ajoute ta photo.</span>'};
   fQ.addEventListener('input',()=>{clearTimeout(search.d);search.d=setTimeout(search,350)});
   fQ.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(search.d);search();fQ.blur()}});
   F('lang').addEventListener('change',()=>{unpick();search()});
@@ -609,8 +645,10 @@ function openAdd(){
     F('name').value=card.name||'';F('set').value=(card.set&&card.set.name)||'';F('num').value=total?`${card.localId}/${String(total).padStart(String(card.localId).length,'0')}`:card.localId;
     const cm=cmPrice(card,'normal');
     fRes.innerHTML='';fPicked.textContent='';
-    fPick.innerHTML=`<div class="pickcard">${img?`<img src="${esc(img.replace(/\/high\.webp$/,'/low.webp'))}" alt="">`:'<img alt="">'}<div style="flex:1"><b>${esc(card.name)}</b><span>${esc(F('set').value)} · ${esc(F('num').value)} · ${cm!=null?'Cardmarket '+eur(cm):'pas de cote Cardmarket'}</span></div><button type="button" class="chipb" id="fChange">Changer</button></div>`;
-    $('#fChange').onclick=()=>{unpick();search();fQ.focus()};
+    const frn=LATIN.has(l)?'':frNameOf({nn:norm(card.name)});
+    fPick.innerHTML=`<div class="pickcard">${img?`<img src="${esc(img.replace(/\/high\.webp$/,'/low.webp'))}" alt="">`:'<img alt="">'}<div style="flex:1"><b>${esc(card.name)}${frn?' · '+esc(frn):''}</b><span>${esc(F('set').value)} · ${esc(F('num').value)} · ${cm!=null?'Cardmarket '+eur(cm):'pas de cote Cardmarket'}</span></div><button type="button" class="chipb" id="fChange">Changer</button></div>`;
+    $('#fChange').onclick=()=>{unpick();gUpd();search();fQ.focus()};
+    gUpd();
   });
   const reset=name=>{unpick();fQ.value='';fRes.innerHTML='';['buy','val','grade'].forEach(n=>F(n).value='');F('qty').value=1;form.clearPhoto();
     form.querySelector('.more').open=F('kind').value==='sealed';fPicked.textContent=`« ${name} » ajoutée. Cherche la suivante (état et version gardés).`;sheet.scrollTop=0;(F('kind').value==='sealed'?F('name'):fQ).focus()};

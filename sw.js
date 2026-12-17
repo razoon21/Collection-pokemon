@@ -1,7 +1,7 @@
 // Cache de l'appli pour un démarrage rapide ; les données restent en ligne (Supabase).
-const CACHE = 'collection-v5';
+const CACHE = 'collection-v6';
 const DATA = 'catalogue-v1';
-const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png'];
+const SHELL = ['./', './index.html', './config.js', './noms.json', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
