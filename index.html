@@ -107,7 +107,7 @@ select{height:44px;border:1.5px solid var(--line);border-radius:12px;background:
 
 /* recherche de carte */
 .finder{background:var(--bg);border-radius:14px;padding:12px;margin-bottom:14px}
-.finder .row{display:flex;gap:8px}.finder .row select{flex:0 0 auto}.finder .row input{flex:1;height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--page);padding:0 12px;color:var(--ink)}
+.finder .row{display:flex;gap:8px}.finder .row select{flex:0 1 auto;max-width:44%}.finder .row input{flex:1;height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--page);padding:0 12px;color:var(--ink)}
 .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px;max-height:300px;overflow:auto}
 .res{all:unset;cursor:pointer;border-radius:8px;overflow:hidden;background:var(--page);border:2px solid transparent;font-size:11px;text-align:center}
 .res.on{border-color:var(--red)}.res img{width:100%;aspect-ratio:63/88;object-fit:cover;display:block;background:var(--line)}.res span{display:block;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.res span+span{color:var(--mute);font-size:10px;padding-top:0}
@@ -640,7 +640,7 @@ function openItem(id){
 }
 function openAdd(){
   const L0=LANGS[LS.get('lang')]?LS.get('lang'):'FR';
-  const lo=Object.keys(LANGS).map(k=>`<option value="${k}" ${k===L0?'selected':''}>${k}</option>`).join('');
+  const lo=Object.keys(LANGS).map(k=>`<option value="${k}" ${k===L0?'selected':''}>${k} · ${LANGS[k]}</option>`).join('');
   const hint='Exemples : « zygarde », « 104/88 », « dracaufeu 054 ». En japonais, tape le nom en français (« palkia 045/066 ») : l\'appli le traduit.';
   sheet.innerHTML=`<button class="close" aria-label="Fermer">×</button><h2>Ajouter à la collection</h2>
    <form><div class="fld" style="margin:12px 0 10px">${radios('kind',[['card','Carte'],['sealed','Scellé']],'card')}</div>
@@ -654,17 +654,18 @@ function openAdd(){
   let pick=null,t=0,last=[];
   const gUpd=bindGradeInfo(form,()=>({name:F('name').value,num:F('num').value,cm:pick?cmPrice(pick.card,(form.querySelector('[name=ver]:checked')||{}).value):null}));
   const unpick=()=>{pick=null;fPick.innerHTML='';['name','set','num'].forEach(n=>F(n).value='')};
+  const chsBanner=()=>{fRes.insertAdjacentHTML('afterbegin',`<div style="grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:var(--page);border:1.5px solid var(--gold);border-radius:10px;padding:10px"><span style="font-size:14px">Le catalogue chinois ouvert est incomplet (pas de Gem Packs). Le catalogue complet des cartes chinoises simplifiées se télécharge une seule fois (28 Mo, mieux en wifi) et reste ensuite dans ta base.</span><button type="button" class="chipb" id="fChs">Télécharger le catalogue chinois</button></div>`);
+      $('#fChs').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Téléchargement… (quelques secondes)';
+        try{const d=await chsImport();toast(d.cards.length+' cartes chinoises ajoutées');search()}catch(err){b.disabled=false;b.textContent='Réessayer';toast('Échec : '+(err.message||'réessaie'))}}};
   const search=async()=>{const q=fQ.value.trim(),l=F('lang').value;
-    const my=++t;if(q.length<2){fRes.innerHTML='';return}
+    const my=++t;if(q.length<2){fRes.innerHTML='';if(l==='ZH'){const c=await loadCatalog('ZH');if(my===t&&c&&!c.chs)chsBanner()}return}
     if(!CAT[l])fRes.innerHTML='<span class="picked">Chargement du catalogue '+esc(l)+' (une seule fois, quelques secondes)…</span>';
     const[cat]=await Promise.all([loadCatalog(l),LATIN.has(l)?null:loadNames()]);if(my!==t)return;
     if(!cat){fRes.innerHTML='<span class="picked">Catalogue indisponible, vérifie ta connexion.</span>';return}
     last=findCards(cat,q,false,l);fPicked.textContent=last.length?'Touche la bonne carte.':'';
     fRes.innerHTML=last.length?last.map((c,k)=>{const fr=LATIN.has(l)?'':frNameOf(c),no=`${c.localId}${c.off?'/'+c.off:''}`;
       return `<button type="button" class="res" data-k="${k}">${c.image?`<img src="${esc(c.image)}/low.webp" alt="" loading="lazy">`:c.thumb?`<img src="${esc(c.thumb)}" alt="" loading="lazy">`:`<div class="noimg"><b>${esc(fr||c.name)}</b><span>${esc(no)}</span><small>pas d'image</small></div>`}<span>${esc(c.name)}${fr?' · '+esc(fr):''}</span><span>${esc(c.setName||c.sid)} · ${esc(no)}</span></button>`}).join(''):`<div style="grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:8px"><span class="picked">Aucune carte trouvée. Essaie le nom seul, ou « numéro/total » comme 104/88.</span><button type="button" class="chipb" id="fManual">Ajouter à la main</button><span class="picked" style="margin:0">Claude complète ensuite l'image et la cote PokéItem (passage toutes les 3 h).</span></div>`;
-    if(l==='ZH'&&!cat.chs){fRes.insertAdjacentHTML('afterbegin',`<div style="grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:var(--page);border:1.5px solid var(--gold);border-radius:10px;padding:10px"><span style="font-size:14px">Le catalogue chinois ouvert est incomplet (pas de Gem Packs). Le catalogue complet des cartes chinoises simplifiées se télécharge une seule fois (28 Mo, mieux en wifi) et reste ensuite dans ta base.</span><button type="button" class="chipb" id="fChs">Télécharger le catalogue chinois</button></div>`);
-      $('#fChs').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Téléchargement… (quelques secondes)';
-        try{const d=await chsImport();toast(d.cards.length+' cartes chinoises ajoutées');search()}catch(err){b.disabled=false;b.textContent='Réessayer';toast('Échec : '+(err.message||'réessaie'))}}}
+    if(l==='ZH'&&!cat.chs)chsBanner();
     const mb=$('#fManual');if(mb)mb.onclick=()=>{const n=q.match(/[a-z]{0,6}\d{1,4}[a-z]?(?:\s*\/\s*[a-z]{0,4}\d{1,4})?/i),rest=(n?q.replace(n[0],' '):q).replace(/\s+/g,' ').trim();
       unpick();if(n)F('num').value=n[0].replace(/\s+/g,'');if(rest)F('name').value=rest;form.querySelector('.more').open=true;fRes.innerHTML='';(rest?F('set'):F('name')).focus()}};
   fQ.addEventListener('input',()=>{clearTimeout(search.d);search.d=setTimeout(search,350)});
@@ -704,6 +705,7 @@ function openAdd(){
       if(await save(d,more)&&more)reset(d.name);
     }catch(err){toast('Photo non envoyée : '+err.message)}
     finally{btns.forEach(b=>b.disabled=false)}};
+  if(F("lang").value==="ZH")search();
   fQ.focus();
 }
 // ---------- actualisation des prix depuis l'appli
