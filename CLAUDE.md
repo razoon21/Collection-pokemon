@@ -12,6 +12,7 @@ Appli perso de Jason pour suivre sa collection de cartes Pokémon. Réponds en f
   - `pk_catalog` : catalogues de cartes privés (owner, lang, data jsonb, src, up), clé (owner, lang), lecture/écriture propriétaire seulement. Ligne `ZH` = catalogue chinois compact `{v, sets:[[code, nom]], cards:[[i_série, num, total, nom_chinois, n°_pokédex, image]]}`.
   - Stockage photos : `pk-photos/<uid>/…`.
   - Règles d'accès : chaque utilisateur ne voit que ses lignes (`owner = auth.uid()`).
+  - Nouvelle table : ce projet ne donne **aucun droit par défaut** aux rôles de l'API. Après `create table`, ajoute `grant select, insert, update, delete on table … to authenticated;` en plus des règles RLS, sinon l'appli reçoit « permission denied » (403). Le faux client des tests ne le détecte pas : vérifie avec `set local role authenticated` dans une transaction annulée.
 - Images et cote Cardmarket : TCGdex (api.tcgdex.net / assets.tcgdex.net, CORS ouvert).
   - La recherche à l'ajout charge le catalogue complet d'une langue (`/v2/<lang>/cards`, environ 2 Mo) et cherche sur le téléphone.
   - Le service worker garde le catalogue en cache.
