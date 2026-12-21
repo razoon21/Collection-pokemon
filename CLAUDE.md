@@ -9,11 +9,13 @@ Appli perso de Jason pour suivre sa collection de cartes Pokémon. Réponds en f
 - Données : Supabase, projet `flqfxnkbsztoouctlwbl`, partagé avec TradeLab. Ne touche jamais à la table `tl_state`.
   - `pk_items` : un objet par ligne (cartes et scellés).
   - `pk_history` : relevés de valeur (owner, d, total, invested, by_lang, n).
+  - `pk_catalog` : catalogues de cartes privés (owner, lang, data jsonb, src, up), clé (owner, lang), lecture/écriture propriétaire seulement. Ligne `ZH` = catalogue chinois compact `{v, sets:[[code, nom]], cards:[[i_série, num, total, nom_chinois, n°_pokédex, image]]}`.
   - Stockage photos : `pk-photos/<uid>/…`.
   - Règles d'accès : chaque utilisateur ne voit que ses lignes (`owner = auth.uid()`).
 - Images et cote Cardmarket : TCGdex (api.tcgdex.net / assets.tcgdex.net, CORS ouvert).
   - La recherche à l'ajout charge le catalogue complet d'une langue (`/v2/<lang>/cards`, environ 2 Mo) et cherche sur le téléphone.
   - Le service worker garde le catalogue en cache.
+- Cartes chinoises simplifiées (ZH) : TCGdex `zh-cn` est quasi vide (pas de Gem Packs). Source = jeu de données [PTCG-CHS-Datasets](https://github.com/duanxr/ptcg-chs-datasets) (raw.githubusercontent.com, ~28 Mo, images 300×419 PNG). Ses conditions : usage non commercial, **pas de redistribution** → ne jamais le copier dans ce dépôt public (GitHub Pages). L'appli le télécharge une fois depuis la source (bouton « Télécharger le catalogue chinois »), le compacte (~540 Ko) et le range dans `pk_catalog` ; repli TCGdex `zh-cn` si absent. Numéros des Gem Packs : « 13 07/07 » stocké `1307` + total `07` (la recherche « 1307/07 » marche). Nom français via le n° de Pokédex (`noms.json`) ; carte ajoutée en « À compléter » (cote PokéItem par la tâche des 3 h), image = PNG du jeu de données.
 - `noms.json` : noms des 1025 Pokémon [FR, EN, JA] (PokéAPI). Sert à chercher une carte japonaise en tapant le nom français, et à afficher le nom français dans les résultats JP.
 - Cote gradée : aucune source ouverte (surtout pour PCA). L'appli affiche la cote brute + un lien `app.pokeitem.fr/recherche?q=…` ; la vraie cote vient de PokéItem (tâche du dimanche ou Claude à la demande).
 - Images manquantes dans TCGdex : URL `cdn.pokeitem.fr` ou `cdn.tcgapi.io`, récupérée via la balise og:image de la page PokéItem de la carte.
@@ -30,6 +32,7 @@ id, owner, kind (card|sealed), name, set_name, num, lang (FR, JP, ZH…), cond (
 
 ## Écrans
 - Ajout : pastilles (état, version, gradeur, note), « Ajouter + une autre » pour enchaîner, photo appareil ou galerie, bouton + flottant sur iPhone, dernière langue retenue (localStorage `pk.lang`).
+- Recherche : un « numéro/total » qui ne correspond au total d'aucune série est réessayé sans le total. Aucun résultat → bouton « Ajouter à la main » (numéro et nom pré-remplis).
 - Gradeurs : texte libre en base. Un gradeur saisi via « Autre… » (ex. NXR) devient une pastille dès qu'une carte l'utilise.
 - Filtre « Cartes » = cartes non gradées. Vues « Gradées » et « Scellé » en lignes avec bilan (par gradeur pour les gradées).
 - Section « Plus-value » : par catégorie et palmarès, suit le filtre pays ; la courbe suit aussi le pays (by_lang de pk_history).

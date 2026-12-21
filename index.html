@@ -330,6 +330,7 @@ const norm=x=>String(x||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toL
 const nnum=x=>String(x||'').toLowerCase().replace(/^([a-z]*)0+(?=\d)/,'$1');
 async function loadCatalog(l){
   if(CAT[l])return CAT[l];
+  if(l==='ZH'&&sb){const c=await chsCatalog().catch(()=>null);if(c)return CAT[l]=c}
   const[cards,sets]=await Promise.all([tapi(l,'/cards'),tapi(l,'/sets')]);
   if(!Array.isArray(cards))return null;
   const sm={};(Array.isArray(sets)?sets:[]).forEach((x,k)=>{sm[x.id]={name:x.name,off:x.cardCount&&x.cardCount.official,rank:k,n:norm(x.name)}});
@@ -337,34 +338,61 @@ async function loadCatalog(l){
     return{id:c.id,localId:lid,name:c.name,image:typeof c.image==='string'&&/^https:\/\/assets\.tcgdex\.net\//.test(c.image)?c.image:null,sid,setName:x.name||'',off:x.off,rank:x.rank??-1,nn:norm(c.name),sn:x.n||'',ln:nnum(lid)}});
   return CAT[l]={list};
 }
+// ---------- cartes chinoises simplifiées : TCGdex n'a presque rien (pas de Gem Packs).
+// Source : jeu de données PTCG-CHS-Datasets (usage perso, non commercial, pas de redistribution) :
+// téléchargé une fois depuis la source par l'appli, compacté, rangé dans la table privée pk_catalog (owner = auth.uid()).
+const CHS='https://raw.githubusercontent.com/duanxr/ptcg-chs-datasets/main/';
+function chsCompact(d){
+  const sets=[],cards=[],seen=new Set();
+  for(const col of (d&&d.collections)||[]){const si=sets.length;sets.push([col.commodityCode||'',col.name||'']);
+    for(const c of col.cards||[]){const de=c.details||{},cn=String(de.collectionNumber||'').trim(),k=cn.indexOf('/');
+      const a=(k<0?cn:cn.slice(0,k)).replace(/\s+/g,''),b=k<0?'':cn.slice(k+1).trim(),name=c.name||de.cardName||'',dex=parseInt(de.pokedexCode)||0;
+      const key=si+'|'+a+'|'+b+'|'+name;if(seen.has(key))continue;seen.add(key);
+      cards.push([si,a,b,name,dex,String(c.image||'').replace(/^img\//,'')])}}
+  return{v:1,sets,cards};
+}
+async function chsFromDb(){const{data,error}=await sb.from('pk_catalog').select('data').eq('lang','ZH').maybeSingle();return error||!data?null:data.data}
+async function chsImport(){
+  const d=await fetch(CHS+'ptcg_chs_infos.json').then(r=>r.ok?r.json():null).catch(()=>null);if(!d)throw new Error('téléchargement impossible');
+  const data=chsCompact(d);if(!data.cards.length)throw new Error('fichier vide');
+  const{error}=await sb.from('pk_catalog').upsert({owner:user.id,lang:'ZH',data,src:'PTCG-CHS-Datasets',up:today()});if(error)throw error;
+  delete CAT.ZH;return data;
+}
+async function chsCatalog(){
+  const data=await chsFromDb();if(!data)return null;await loadNames();
+  const n=data.sets.length,list=data.cards.map(([si,num,tot,name,dex,img],k)=>{const st=data.sets[si]||['',''],nm=NOMS.byDex[dex]||['',''];
+    return{id:'chs-'+k,chs:1,localId:num,name,image:null,thumb:img?CHS+'img/'+img:null,sid:st[0],setName:st[1],off:tot,rank:n-si,fr:nm[0],nn:norm(name+' '+nm[0]+' '+nm[1]),sn:norm(st[1]+' '+st[0]),ln:nnum(num)}});
+  return{list,chs:1};
+}
 let NOMS=null;
 async function loadNames(){
   if(NOMS)return NOMS;
   const a=await fetch('noms.json').then(r=>r.ok?r.json():[]).catch(()=>[]);
-  NOMS={toJa:{},ja:[]};
+  NOMS={toJa:{},ja:[],byDex:[null,...a]};
   for(const[fr,en,ja]of a){const j=norm(ja);NOMS.toJa[norm(fr)]=j;NOMS.toJa[norm(en)]=j;NOMS.ja.push([j,fr])}
   NOMS.ja.sort((x,y)=>y[0].length-x[0].length);
   return NOMS;
 }
 const LATIN=new Set(['FR','EN','IT','DE','ES','PT','ID']);
 // Nom français d'une carte japonaise / chinoise / coréenne (pour la lire dans les résultats)
-function frNameOf(c){if(!NOMS)return'';for(const[j,fr]of NOMS.ja)if(j.length>1&&c.nn.includes(j))return fr;return''}
+function frNameOf(c){if(c.fr)return c.fr;if(!NOMS)return'';for(const[j,fr]of NOMS.ja)if(j.length>1&&c.nn.includes(j))return fr;return''}
 function findCards(cat,q,asText,lang){
   let txt=' '+norm(q)+' ',num=null,total=null;
   const m=txt.match(/ ([a-z]{0,6}\d{1,4}[a-z]?)\s*(?:\/\s*([a-z]{0,4}\d{1,4}))? /);
   if(m&&!asText){num=nnum(m[1]);total=m[2]?nnum(m[2].replace(/^[a-z]+/,'')):null;txt=txt.replace(m[0],' ')}
   let words=txt.trim().split(' ').filter(Boolean);
   // En japonais : « palkia » devient パルキア, « mega » devient メガ
-  if(lang&&!LATIN.has(lang)&&NOMS){const extra={mega:norm('メガ'),mege:norm('メガ')};words=words.map(w=>NOMS.toJa[w]||extra[w]||w)}
+  const extra={mega:norm('メガ'),mege:norm('メガ')};
+  const alts=words.map(w=>lang&&!LATIN.has(lang)&&NOMS?[w,NOMS.toJa[w],extra[w]].filter(Boolean):[w]);
   if(!num&&!words.length)return[];
   const res=[];
   for(const c of cat.list){
     if(num&&c.ln!==num)continue;
-    if(total&&String(c.off||'')!==total)continue;
+    if(total&&nnum(String(c.off||''))!==total)continue;
     const hay=' '+c.nn+' '+c.sn+' ';
     const strict=!lang||LATIN.has(lang);
-    if(!words.every(w=>strict&&w.length<=2?hay.includes(' '+w+' '):hay.includes(w)))continue;
-    let sc=c.rank;if(words.length&&c.nn.startsWith(words[0]))sc+=1000;if(c.image)sc+=50;
+    if(!alts.every(a=>a.some(w=>strict&&w.length<=2?hay.includes(' '+w+' '):hay.includes(w))))continue;
+    let sc=c.rank;if(alts.length&&alts[0].some(w=>c.nn.startsWith(w)))sc+=1000;if(c.image)sc+=50;
     res.push([sc,c]);
   }
   // « 1307/07 » : le total imprimé ne correspond pas toujours à celui de la série (Gem Packs chinois…) → on réessaie sans le total
@@ -633,7 +661,10 @@ function openAdd(){
     if(!cat){fRes.innerHTML='<span class="picked">Catalogue indisponible, vérifie ta connexion.</span>';return}
     last=findCards(cat,q,false,l);fPicked.textContent=last.length?'Touche la bonne carte.':'';
     fRes.innerHTML=last.length?last.map((c,k)=>{const fr=LATIN.has(l)?'':frNameOf(c),no=`${c.localId}${c.off?'/'+c.off:''}`;
-      return `<button type="button" class="res" data-k="${k}">${c.image?`<img src="${esc(c.image)}/low.webp" alt="" loading="lazy">`:`<div class="noimg"><b>${esc(fr||c.name)}</b><span>${esc(no)}</span><small>pas d'image</small></div>`}<span>${esc(c.name)}${fr?' · '+esc(fr):''}</span><span>${esc(c.setName||c.sid)} · ${esc(no)}</span></button>`}).join(''):`<div style="grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:8px"><span class="picked">Aucune carte trouvée. Essaie le nom seul, ou « numéro/total » comme 104/88.</span><button type="button" class="chipb" id="fManual">Ajouter à la main</button><span class="picked" style="margin:0">Claude complète ensuite l'image et la cote PokéItem (passage toutes les 3 h).</span></div>`;
+      return `<button type="button" class="res" data-k="${k}">${c.image?`<img src="${esc(c.image)}/low.webp" alt="" loading="lazy">`:c.thumb?`<img src="${esc(c.thumb)}" alt="" loading="lazy">`:`<div class="noimg"><b>${esc(fr||c.name)}</b><span>${esc(no)}</span><small>pas d'image</small></div>`}<span>${esc(c.name)}${fr?' · '+esc(fr):''}</span><span>${esc(c.setName||c.sid)} · ${esc(no)}</span></button>`}).join(''):`<div style="grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:8px"><span class="picked">Aucune carte trouvée. Essaie le nom seul, ou « numéro/total » comme 104/88.</span><button type="button" class="chipb" id="fManual">Ajouter à la main</button><span class="picked" style="margin:0">Claude complète ensuite l'image et la cote PokéItem (passage toutes les 3 h).</span></div>`;
+    if(l==='ZH'&&!cat.chs){fRes.insertAdjacentHTML('afterbegin',`<div style="grid-column:1/-1;display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:var(--page);border:1.5px solid var(--gold);border-radius:10px;padding:10px"><span style="font-size:14px">Le catalogue chinois ouvert est incomplet (pas de Gem Packs). Le catalogue complet des cartes chinoises simplifiées se télécharge une seule fois (28 Mo, mieux en wifi) et reste ensuite dans ta base.</span><button type="button" class="chipb" id="fChs">Télécharger le catalogue chinois</button></div>`);
+      $('#fChs').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Téléchargement… (quelques secondes)';
+        try{const d=await chsImport();toast(d.cards.length+' cartes chinoises ajoutées');search()}catch(err){b.disabled=false;b.textContent='Réessayer';toast('Échec : '+(err.message||'réessaie'))}}}
     const mb=$('#fManual');if(mb)mb.onclick=()=>{const n=q.match(/[a-z]{0,6}\d{1,4}[a-z]?(?:\s*\/\s*[a-z]{0,4}\d{1,4})?/i),rest=(n?q.replace(n[0],' '):q).replace(/\s+/g,' ').trim();
       unpick();if(n)F('num').value=n[0].replace(/\s+/g,'');if(rest)F('name').value=rest;form.querySelector('.more').open=true;fRes.innerHTML='';(rest?F('set'):F('name')).focus()}};
   fQ.addEventListener('input',()=>{clearTimeout(search.d);search.d=setTimeout(search,350)});
@@ -642,7 +673,15 @@ function openAdd(){
   form.addEventListener('change',e=>{if(e.target.name==='kind'){unpick();form.querySelector('.more').open=e.target.value==='sealed';if(e.target.value==='sealed')F('name').focus()}});
   fRes.addEventListener('click',async e=>{const b=e.target.closest('.res');if(!b)return;
     fRes.querySelectorAll('.res').forEach(x=>x.classList.toggle('on',x===b));fPicked.textContent='Chargement de la fiche…';
-    const brief=last[+b.dataset.k],l=F('lang').value,card=await tapi(l,'/cards/'+encodeURIComponent(brief.id));
+    const brief=last[+b.dataset.k],l=F('lang').value;
+    if(brief.chs){// carte du catalogue chinois : pas de fiche TCGdex, nom français via le n° de Pokédex
+      const suf=(brief.name.match(/\s*(ex|EX|GX|V|VMAX|VSTAR|V-UNION|BREAK|LV\.X)$/)||[''])[0];
+      pick={tid:null,img:brief.thumb,card:null};
+      F('name').value=brief.fr?brief.fr+suf:brief.name;F('set').value=brief.setName||brief.sid;F('num').value=brief.localId+(brief.off?'/'+brief.off:'');
+      fRes.innerHTML='';fPicked.textContent='';
+      fPick.innerHTML=`<div class="pickcard">${brief.thumb?`<img src="${esc(brief.thumb)}" alt="">`:'<img alt="">'}<div style="flex:1"><b>${esc(brief.name)}${brief.fr?' · '+esc(brief.fr):''}</b><span>${esc(F('set').value)} · ${esc(F('num').value)} · cote PokéItem ajoutée par Claude</span></div><button type="button" class="chipb" id="fChange">Changer</button></div>`;
+      $('#fChange').onclick=()=>{unpick();gUpd();search();fQ.focus()};gUpd();return}
+    const card=await tapi(l,'/cards/'+encodeURIComponent(brief.id));
     if(!card){fPicked.textContent='Fiche introuvable, remplis à la main.';form.querySelector('.more').open=true;return}
     const total=card.set&&card.set.cardCount&&card.set.cardCount.official,img=imgOf(card);
     pick={tid:card.id,img,card};

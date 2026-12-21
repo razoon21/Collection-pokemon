@@ -1,5 +1,5 @@
 // Cache de l'appli pour un démarrage rapide ; les données restent en ligne (Supabase).
-const CACHE = 'collection-v6';
+const CACHE = 'collection-v7';
 const DATA = 'catalogue-v1';
 const SHELL = ['./', './index.html', './config.js', './noms.json', './manifest.webmanifest', './icons/icon-192.png', './icons/apple-touch-icon.png'];
 
