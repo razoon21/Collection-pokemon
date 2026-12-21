@@ -273,6 +273,7 @@ select{height:44px;border:1.5px solid var(--line);border-radius:12px;background:
     <div class="grid" id="grid"></div>
     <div class="empty" id="empty" hidden>Aucune carte ne correspond.</div>
     <p style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="copyCsv">Copier en CSV (Excel)</button><span id="copyMsg" style="color:var(--mute);font-size:14px;align-self:center"></span></p>
+    <p style="color:var(--mute);font-size:12px;margin-top:18px">Version <span id="appv"></span></p>
   </div>
 </main>
 </div>
@@ -297,7 +298,19 @@ const num=v=>{if(v===''||v==null)return null;const n=parseFloat(String(v).replac
 const safeUrl=u=>typeof u==='string'&&/^https:\/\//.test(u)?u:null;
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,2600)}
 
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Version de l'appli (à changer à chaque mise en ligne) : affichée en bas de page
+const APPV='2026.12.21-3';
+// Mise à jour automatique : on vérifie au retour dans l'appli ; quand le nouveau service worker prend la main, on recharge
+// (sauf si une fiche est ouverte : on attend qu'elle se ferme).
+let pendingReload=false;
+const doReload=()=>{if(!veil||veil.hidden)location.reload();else pendingReload=true};
+if('serviceWorker' in navigator){
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
+  }).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had)doReload()});
+}
 
 const sb=window.supabase&&window.CFG&&!/SUPABASE_/.test(CFG.url)?supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}}):null;
 let items=[],hist=[],user=null,st={lang:'ALL',type:'all',q:'',sort:'value',grader:null,range:0},loaded=false;
@@ -535,7 +548,7 @@ new ResizeObserver(drawChart).observe(chart);
 
 // ---------- fiches
 const veil=$('#veil'),sheet=$('#sheet');
-const closeSheet=()=>{veil.hidden=true;sheet.innerHTML=''};
+const closeSheet=()=>{veil.hidden=true;sheet.innerHTML='';if(pendingReload)location.reload()};
 veil.addEventListener('click',e=>{if(e.target===veil)closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!veil.hidden)closeSheet()});
 const radios=(name,list,cur)=>`<div class="chips">${list.map(x=>{const[v,t]=Array.isArray(x)?x:[x,x];return `<label class="chip"><input type="radio" name="${name}" value="${esc(v)}" ${v===cur?'checked':''}><span>${esc(t)}</span></label>`}).join('')}</div>`;
@@ -742,6 +755,7 @@ $('#q').addEventListener('input',e=>{st.q=e.target.value;render()});
 $('#sort').addEventListener('change',e=>{st.sort=e.target.value;render()});
 $('#grid').addEventListener('click',e=>{const b=e.target.closest('.pocket,.row');if(b)openItem(b.dataset.id)});
 $('#addBtn').addEventListener('click',openAdd);$('#fab').addEventListener('click',openAdd);
+$('#appv').textContent=APPV;
 $('#copyCsv').addEventListener('click',async()=>{
   const cols=['name','set','num','lang','kind','ver','cond','grader','grade','qty','buy','val','src'];
   const csv=[['Nom','Série','Numéro','Pays','Type','Version','État','Gradeur','Note','Quantité','Prix achat','Valeur','Source'].join(';'),...items.map(i=>cols.map(c=>{let v=i[c]??'';if(typeof v==='number')v=String(v).replace('.',',');return '"'+String(v).replace(/"/g,'""')+'"'}).join(';'))].join('\n');

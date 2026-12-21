@@ -37,5 +37,9 @@ id, owner, kind (card|sealed), name, set_name, num, lang (FR, JP, ZH…), cond (
 - Filtre « Cartes » = cartes non gradées. Vues « Gradées » et « Scellé » en lignes avec bilan (par gradeur pour les gradées).
 - Section « Plus-value » : par catégorie et palmarès, suit le filtre pays ; la courbe suit aussi le pays (by_lang de pk_history).
 
+## Mises en ligne
+- Change `APPV` (en haut du script d'index.html, affiché en bas de page « Version … ») et le numéro `CACHE` de sw.js à chaque mise en ligne.
+- sw.js revalide les fichiers de l'appli (`cache: 'no-cache'`) ; au retour dans l'appli, `reg.update()` ; quand le nouveau service worker prend la main, la page se recharge seule (après fermeture de la fiche ouverte).
+
 ## Tests
 `pktest/` (hors dépôt) : Playwright avec un faux client Supabase. Pour un changement d'interface, vérifie l'affichage en 390 px de large (iPhone) et en bureau.
