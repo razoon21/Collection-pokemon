@@ -12,6 +12,7 @@ Appli perso de Jason pour suivre sa collection de cartes Pokémon. Réponds en f
   - `pk_catalog` : catalogues de cartes privés (owner, lang, data jsonb, src, up), clé (owner, lang), lecture/écriture propriétaire seulement. Ligne `ZH` = catalogue chinois compact `{v, sets:[[code, nom]], cards:[[i_série, num, total, nom_chinois, n°_pokédex, image]]}`.
   - Stockage photos : `pk-photos/<uid>/…`.
   - Règles d'accès : chaque utilisateur ne voit que ses lignes (`owner = auth.uid()`).
+  - Plusieurs comptes possibles (ex. un collègue de Jason). Owner de Jason : `f5d102ae-adc6-4ee1-91c9-7676672c9989`. Inscription : le mail de confirmation de Supabase (SMTP par défaut) n'arrive qu'aux membres de l'équipe Supabase → Jason décoche « Confirm email » le temps de l'inscription, puis le recoche (et peut couper « Allow new users to sign up »). Pas de « mot de passe oublié » dans l'appli.
   - Nouvelle table : ce projet ne donne **aucun droit par défaut** aux rôles de l'API. Après `create table`, ajoute `grant select, insert, update, delete on table … to authenticated;` en plus des règles RLS, sinon l'appli reçoit « permission denied » (403). Le faux client des tests ne le détecte pas : vérifie avec `set local role authenticated` dans une transaction annulée.
 - Images et cote Cardmarket : TCGdex (api.tcgdex.net / assets.tcgdex.net, CORS ouvert).
   - La recherche à l'ajout charge le catalogue complet d'une langue (`/v2/<lang>/cards`, environ 2 Mo) et cherche sur le téléphone.
@@ -30,6 +31,7 @@ id, owner, kind (card|sealed), name, set_name, num, lang (FR, JP, ZH…), cond (
 - Cartes JP et autres langues non gradées : tendance Cardmarket (src « Cardmarket »).
 - src « Manuel » : valeur fixée par Jason, ne jamais l'écraser.
 - Une seule tâche planifiée Claude, toutes les 3 h (8 h 33 → 23 h 33) : complétion (images manquantes via TCGdex sinon og:image PokéItem, cote des gradées, cartes « À compléter » / « Cardmarket (provisoire) », 25 objets max par passage). Le dimanche à 20 h 33, elle fait en plus la mise à jour complète des prix et le relevé dans pk_history. Le bouton « Actualiser les prix » de l'appli ne met à jour que la cote Cardmarket.
+- Tâches planifiées et comptes : la tâche des 3 h complète et met à jour les objets de tous les comptes (Jason en priorité, même quota PokéItem), avec un relevé pk_history par owner calculé sur ses seuls objets ; son message à Jason ne parle que de sa collection (rien sur les cartes ni les prix des autres). La veille du marché ne lit que les objets de Jason.
 
 ## Écrans
 - Ajout : pastilles (état, version, gradeur, note), « Ajouter + une autre » pour enchaîner, photo appareil ou galerie, bouton + flottant sur iPhone, dernière langue retenue (localStorage `pk.lang`).
